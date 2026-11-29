@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>前往借閱</title>
+<link rel="stylesheet" href="font-a/iansui.css">
+<script src="config.js"></script>
+<script src="data/gifts.js"></script>
+<style>
+/* VOICE occasion, quiet: a one-second pause at the library door
+   IDEA a ticket stub that names where you are going before you go
+   PICTURE the destination card itself, with the platform's domain set large
+   COLOUR fixed night palette from bg.png, cream card, red action
+   TYPE Iansui (bundled locally), Microsoft JhengHei fallback
+   LAYOUT one centred card on every screen */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:grid;place-items:center;padding:16px;background:#0d2a20;font:16px/1.6 Iansui,"Microsoft JhengHei",system-ui,sans-serif;color:#1d2a24}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(6,20,14,.2),rgba(6,20,14,.5)),var(--bgimg,url(images/bg.jpg)) center/cover}
+.card{width:min(420px,100%);background:#fffaf0;border-radius:22px;padding:28px 26px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.card img{width:180px;margin:0 auto 14px;display:block;background:#174a33;border-radius:12px;padding:6px 10px}
+h1{font:400 26px/1.25 Iansui,"Microsoft JhengHei",sans-serif;margin:0 0 6px}
+.book{font-size:17px;margin:0 0 14px}
+.to{font-size:14px;color:#5b6b63;margin:0}
+.host{font:700 20px/1.3 Iansui,"Microsoft JhengHei",sans-serif;overflow-wrap:anywhere;margin:2px 0 18px;color:#1f5a3e}
+.back{font-size:14px;line-height:1.6;color:#5b6b63;margin:16px 0 0}
+.bar{height:6px;border-radius:99px;background:#eadfcb;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;width:0;background:#c8302f;animation:go 1.2s linear forwards}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:99px;background:#c8302f;color:#fff;text-decoration:none;font-weight:400}
+button.btn{font:inherit;border:1.5px solid #c8302f;background:#fff;color:#c8302f;min-height:44px;padding:0 22px;border-radius:99px;cursor:pointer;margin-top:12px}
+a.btn:focus-visible{outline:3px solid #f2c14e;outline-offset:3px}
+.err h1{color:#c8302f}
+@keyframes go{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+</style>
+</head>
+<body>
+<main class="card" id="card"><img src="images/logo.png" alt="耶誕盲盒書"><h1>準備中…</h1></main>
+<script>
+{
+const C=window.CONFIG||{};
+if(C.bgImage&&/^images\/[\w.-]+\.(jpe?g|png|webp)$/i.test(C.bgImage))document.documentElement.style.setProperty('--bgimg',`url(${C.bgImage})`);
+const ALLOW=(C.allowedDomains||[]).map(d=>String(d).toLowerCase());
+const safeUrl=u=>{try{const x=new URL(String(u||'').trim());return x.protocol==='https:'&&!x.username&&!x.password&&ALLOW.includes(x.hostname.toLowerCase())?x.href:''}catch(e){return ''}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qs=new URLSearchParams(location.search);
+const id=String(qs.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+const src=String(qs.get('s')||'w').replace(/[^A-Za-z0-9]/g,'').slice(0,4)||'w';
+// thank-you form: the address comes only from config.js (Google Forms), with this gift's id filled in
+const give=qs.get('to')==='give';
+const formDest=()=>{const base=String(C.formPrefillUrl||C.formUrl||'');try{const x=new URL(base);
+  if(x.protocol!=='https:'||x.username||x.password||!['docs.google.com','forms.gle'].includes(x.hostname))return '';
+  if(!give&&C.formRelayEntry&&/^G[0-9]+$/.test(id)){x.searchParams.set('usp','pp_url');x.searchParams.set(String(C.formRelayEntry),id)}return x.href}catch(e){return ''}};
+if(qs.get('to')==='thanks'||give){
+  const card=document.getElementById('card'),dest=formDest(),logo='<img src="images/logo.png" alt="耶誕盲盒書">';
+  if(!dest){card.classList.add('err');card.innerHTML=`${logo}<h1>${give?'送禮':'回禮'}表單尚未開放</h1><p class="book">請稍後再試，謝謝你！</p>`}
+  else{const host=new URL(dest).hostname;
+    card.innerHTML=`${logo}<h1>即將前往${give?'送禮':'回禮'}表單</h1><p class="book">國資圖耶誕盲盒書・${give?'送一份禮物，或掛一個裝飾回禮':'掛一個裝飾回禮'}</p><p class="to">使用 Google 表單填寫</p><p class="host">${esc(host)}</p><div class="bar"><i></i></div><a class="btn" href="${esc(dest)}">沒有自動跳轉？點這裡</a><p class="back">${!give&&/^G[0-9]+$/.test(id)?'表單會自動填好你要回禮的那份禮物。':''}填完後回到這裡或關掉分頁，就能回到耶誕樹。</p><button class="btn ghost" type="button" data-home>回到耶誕樹</button>`;
+    if(C.goatcounter&&/^[a-z0-9-]+$/i.test(C.goatcounter))new Image().src=`https://${C.goatcounter}.goatcounter.com/count?p=${encodeURIComponent(give?'/give-form':'/thanks-form/'+id)}&t=${encodeURIComponent('回禮表單')}&e=true&rnd=${Math.random().toString(36).slice(2)}`;
+    setTimeout(()=>location.replace(dest),2200)}
+}else{
+const go=list=>{
+const g=(list||[]).find(x=>x.id===id);
+// the destination comes only from our own data files, never from the address bar
+const searchUrl=g=>{const t=String(g&&g.t||'').replace(/^《|》$/g,'').trim();if(!t||!C.borrowSearchUrl)return '';return safeUrl(String(C.borrowSearchUrl).replace('{q}',encodeURIComponent(t)))};
+const dest=g?(safeUrl(g.url)||searchUrl(g)||safeUrl(C.defaultBorrowUrl)):'';
+const card=document.getElementById('card');
+const logo='<img src="images/logo.png" alt="耶誕盲盒書">';
+if(!dest){
+  const home=safeUrl(C.defaultBorrowUrl);
+  card.classList.add('err');
+  card.innerHTML=`${logo}<h1>這個連結無效</h1><p class="book">找不到這份禮物，或它的借閱連結不在允許的網站內。</p>${home?`<a class="btn" href="${esc(home)}">前往${esc(C.platformName||'電子書服務平台')}首頁</a>`:''}`;
+}else{
+  const host=new URL(dest).hostname;
+  card.innerHTML=`${logo}<h1>即將前往借閱</h1><p class="book">《${esc(g.t)}》</p><p class="to">${esc(C.platformName||'電子書服務平台')}</p><p class="host">${esc(host)}</p><div class="bar"><i></i></div><a class="btn" href="${esc(dest)}">沒有自動跳轉？點這裡</a><button class="btn ghost" type="button" data-home>回到耶誕樹</button><p class="back">借完書後，回到這裡或關掉分頁，就能回到耶誕樹。</p>`;
+  // count with a plain image request: no third-party script runs on this page
+  if(C.goatcounter&&/^[a-z0-9-]+$/i.test(C.goatcounter)){
+    const p=encodeURIComponent('/borrow/'+id+'/'+(src==='w'?'web':'kiosk-'+src));
+    new Image().src=`https://${C.goatcounter}.goatcounter.com/count?p=${p}&t=${encodeURIComponent(g.t||id)}&e=true&rnd=${Math.random().toString(36).slice(2)}`;
+  }
+  setTimeout(()=>location.replace(dest),2200);
+}
+};
+// look the gift up in the live backend first (gifts approved this week are only there), then the local file
+if(C.apiUrl&&window.fetch){const ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),6000);
+  fetch(C.apiUrl,ctl?{signal:ctl.signal}:{}).then(r=>r.json()).then(d=>{clearTimeout(to);const L=(d&&d.ok&&d.gifts)||[];go(L.some(x=>x.id===id)?L:(window.GIFTS||[]))}).catch(()=>{clearTimeout(to);go(window.GIFTS||[])})}
+else go(window.GIFTS||[]);
+}
+}
+// "back to the tree": close this tab if our page opened it, otherwise go back, otherwise open the activity page
+document.addEventListener('click',e=>{if(!e.target.closest('[data-home]'))return;
+  if(window.opener&&!window.opener.closed){try{window.opener.focus()}catch(x){}window.close()}
+  setTimeout(()=>{if(history.length>1)history.back();else location.href='index.html'},250);
+  setTimeout(()=>{location.href='index.html'},900)});
+</script>
+</body>
+</html>

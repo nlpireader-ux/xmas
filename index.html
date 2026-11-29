@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4">
+<title>耶誕盲盒書</title>
+<link rel="stylesheet" href="font-a/iansui.css">
+<script src="config.js"></script>
+<script src="data/gifts.js"></script>
+<script src="lib/qrcode.js"></script>
+<style>
+/* VOICE occasion, warm and hushed: a library's winter night
+   IDEA one Christmas tree in the reading room; every gift beneath it is a book wrapped in one sentence
+   PICTURE the tree and its pile of gifts, growing as readers give, all from the librarian's own image files
+   COLOUR fixed night palette from bg.png: pine dark, cream cards, berry red, gold
+   TYPE Iansui (handwritten, bundled locally) for everything; Microsoft JhengHei only for rare missing glyphs
+   LAYOUT one screen, no scrolling: logo, greeting, the tree filling the rest, a quiet give line; side by side on wide screens */
+:root{color-scheme:light;--ink:#fff8ea;--soft:#cfe2d4;--onbg:#1f3a5c;--onbg2:#34557a;--cream:#fffaf0;--dark:#1d2a24;--muted:#5b6b63;--red:#c8302f;--gold:#f2c14e;--line:rgba(255,248,234,.2);--panel:rgba(9,30,22,.62)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;height:100%;overflow-x:clip}
+html.kiosk{font-size:calc(100vw / 45);user-select:none;-webkit-user-select:none}
+body{margin:0;height:100%;overflow:hidden;color:var(--ink);font:1rem/1.55 Iansui,"Microsoft JhengHei",system-ui,sans-serif;background:#c9dbec;touch-action:manipulation}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg,url(images/bg.jpg)) center top/cover}
+[hidden]{display:none!important}
+h1,h2,h3,.disp{font-family:Iansui,"Microsoft JhengHei",sans-serif;font-weight:400;line-height:1.15;margin:0}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+.app{position:relative;z-index:1;height:100%;max-width:1080px;margin:0 auto;padding:max(.9rem,env(safe-area-inset-top)) max(4vw,16px) max(.9rem,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top" "hero" "scene" "give";gap:.7rem}
+.top{grid-area:top}
+#decor{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bauble{position:absolute;top:-2px;transform-origin:50% 0;animation:swing ease-in-out infinite alternate}
+.bauble i{display:block;width:2px;margin:0 auto;background:linear-gradient(#b8923e,#f3dc9a)}
+.bauble img{display:block;width:100%;margin-top:-8%;filter:drop-shadow(0 .4rem .6rem rgba(0,0,0,.35))}
+.flake{position:absolute;opacity:.85;animation:turn 40s linear infinite}
+.garland{display:block;width:calc(min(21rem,72%) * var(--gs,1));margin:0 auto -.9rem;position:relative;z-index:1;filter:drop-shadow(0 .3rem .6rem rgba(0,0,0,.35))}
+.orns{position:absolute;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none}
+.orn{position:absolute;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transform:translate(-50%,-12%);transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite alternate}
+.orn::before{content:"";position:absolute;inset:-6%}
+.orn img{display:block;width:100%;filter:drop-shadow(0 .15rem .25rem rgba(0,0,0,.45))}
+.orn.t2 img{filter:drop-shadow(0 0 .3rem rgba(255,221,140,.95)) drop-shadow(0 .15rem .25rem rgba(0,0,0,.4));animation:shimmer 2.4s ease-in-out infinite}
+.orn.t3 img{filter:drop-shadow(0 0 .55rem rgba(255,240,180,1));animation:shimmer 1.6s ease-in-out infinite}
+.orn.drop{animation:orndrop .9s cubic-bezier(.3,1.4,.5,1) both,sway 3.6s ease-in-out .9s infinite alternate}
+.orn.hi img,.pile .gbox.hi img{animation:findme .8s ease-in-out infinite}
+.sparks{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;z-index:1}
+.sparks img{position:absolute;opacity:0;animation:twk ease-in-out infinite}
+#logo{height:1.3rem;width:auto;max-width:58vw;cursor:pointer;background:rgba(255,255,255,.78);border-radius:.45rem;padding:.3rem .5rem;box-sizing:content-box}
+.hero{grid-area:hero;text-align:center}
+.hero h1 img.timg{margin:0 auto}
+.hero p{margin-left:auto;margin-right:auto}
+.hero h1{font-size:clamp(2.2rem,7.4vw,3.6rem);text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.hero h1 img.timg{display:block;height:calc(clamp(5rem,12.5vh,13rem) * var(--ts,1));width:auto;max-width:100%;filter:drop-shadow(0 .3rem .8rem rgba(0,0,0,.35))}
+.hero p{margin:.4rem 0 0;font-size:clamp(1rem,2.9vw,1.25rem);color:var(--onbg);text-shadow:0 0 .5rem rgba(255,255,255,.95),0 0 1rem rgba(255,255,255,.8);max-width:30em;text-wrap:pretty}
+.scene{grid-area:scene;position:relative;min-height:0;z-index:0}
+.stage{position:absolute;inset:0}
+.stage .tree{position:absolute;left:50%;transform:translateX(-50%)}
+.stage .star:not([style]){visibility:hidden}
+.stage .star{position:absolute;left:50%;transform:translateX(-50%);animation:twinkle 2.6s ease-in-out infinite;filter:drop-shadow(0 0 1.1rem rgba(242,193,78,.7))}
+.pile{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:4}
+.pile .gbox{position:absolute;cursor:pointer}
+.pile .gbox.drop{animation:drop .9s cubic-bezier(.3,1.4,.5,1) both}
+.gbox{position:relative;aspect-ratio:1}
+.gbox img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 45%}
+.gbox.wob{animation:wobble 2.4s ease-in-out infinite}
+.gbox img.opn{inset:auto;left:-25%;top:-25%;width:165%;max-width:none;height:125%}
+.gbox.swap #mBody{visibility:hidden}
+.gbox.swap .opn{animation:popopen .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes popopen{from{transform:scale(.92)}to{transform:none}}
+.gbox.opened .lid{animation:lidoff .8s cubic-bezier(.2,.9,.3,1) forwards}
+.gbox.shake{animation:shake .5s ease-in-out}
+.count{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:grid;place-items:center;padding-bottom:var(--bpad,0);background:url(images/deco-banner.png) center/100% 100% no-repeat;color:#4a2c08;white-space:nowrap;z-index:200;line-height:1;filter:drop-shadow(0 .3rem .5rem rgba(0,0,0,.35))}
+.count span{display:inline-flex;align-items:baseline;gap:.25em}
+.count b{font-weight:400;font-size:1.45em;color:#a3161a}
+.give{grid-area:give;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem}
+.give .community{font-size:.9rem;color:var(--onbg2);text-shadow:0 0 .4rem rgba(255,255,255,.95);text-align:center}
+.give .community b{color:var(--red);font-weight:400}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.findbtn{min-height:2.6rem;padding:0 1rem;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:rgba(31,58,92,.78);color:#fff;cursor:pointer;font-size:.9rem;white-space:nowrap}
+.ornbig{width:min(9rem,40vw);margin:0 auto .3rem;filter:drop-shadow(0 .4rem .8rem rgba(0,0,0,.25))}
+.tkline{font-size:clamp(1.1rem,3.4vw,1.35rem);margin:.4rem 0 .2rem;text-wrap:balance}
+.thx{font-size:.9rem;color:var(--muted);margin:-.4rem 0 1rem;text-align:center}
+.thx q{quotes:'「' '」'}
+#musicBtn{position:fixed;left:max(.7rem,env(safe-area-inset-left));bottom:max(.7rem,env(safe-area-inset-bottom));z-index:31;width:2.8rem;height:2.8rem;border:0;border-radius:50%;background:rgba(31,58,92,.82);color:#fff;font-size:1.2rem;cursor:pointer;box-shadow:0 .3rem .8rem rgba(31,58,92,.3)}
+#musicBtn.off{background:rgba(255,255,255,.85);opacity:.85}
+html.zooming #musicBtn{bottom:5rem}
+.giftcard .snd{position:absolute;left:.7rem;top:.7rem;z-index:5;width:2.4rem;height:2.4rem;border:0;border-radius:50%;background:rgba(255,255,255,.8);font-size:1.05rem;cursor:pointer;box-shadow:0 .15rem .4rem rgba(0,0,0,.12)}
+.resp{margin-top:1.1rem;border-top:1.5px dashed #d9cfbd;padding-top:.8rem;text-align:left}
+.resp h4{margin:0 0 .5rem;font-weight:400;font-size:1rem;color:#1f5a3e;text-align:center}
+.resp ul{list-style:none;margin:0;padding:0;max-height:13rem;overflow-y:auto;display:grid;gap:.5rem}
+.resp li{display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:.6rem;align-items:start;background:rgba(255,255,255,.7);border-radius:.8rem;padding:.45rem .6rem}
+.resp li img{width:2.2rem;height:2.2rem;object-fit:contain}
+.resp q{quotes:'「' '」';display:block;color:var(--dark);line-height:1.5}
+.resp small{color:var(--muted);font-size:.82rem}
+.gbox.ornmode img{object-fit:contain}
+.found{text-align:left;margin:.8rem 0 0;padding:0;list-style:none}
+.found li{border-top:1px dashed #d9cfbd;padding:.5rem 0}
+.fitem{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:.7rem;align-items:center;width:100%;background:none;border:0;padding:.2rem 0;text-align:left;cursor:pointer;color:var(--dark);font-size:1rem}
+.fitem b{display:block;font-weight:400;line-height:1.4}
+.fitem small{display:block;color:var(--muted);font-size:.85rem;margin-top:.15rem}
+.fthumb{width:3rem;aspect-ratio:1;position:relative;display:block}
+.fthumb img{width:100%;height:100%;object-fit:contain}
+.fitem:hover b,.fitem:focus-visible b{text-decoration:underline;text-underline-offset:.2em}
+.fdrow{display:flex;gap:.5rem;margin-top:.6rem}
+.fdrow input{flex:1;font:inherit;background:#fff;color:var(--dark);font-size:1.05rem;padding:.55rem .8rem;border-radius:.8rem;border:1.5px solid #d9cfbd;min-width:0}
+.give a{color:var(--onbg);text-shadow:0 0 .4rem rgba(255,255,255,.95);font-size:1rem;text-underline-offset:.2rem}
+.give .qrmini{display:flex;align-items:center;gap:.8rem;background:var(--cream);color:var(--dark);border-radius:1rem;padding:.45rem .9rem .45rem .45rem;font-size:.95rem}
+.give .qrmini .qr{width:4.4rem}
+.give .givenote{margin:.1rem 0 0;max-width:30em;font-size:.88rem;line-height:1.5;color:var(--onbg2);text-align:center;text-shadow:0 0 .4rem rgba(255,255,255,.95);text-wrap:pretty}
+@media(min-width:820px) and (min-aspect-ratio:5/4){html.scroll .give .givenote{text-align:left;max-width:24em}}
+.give .soon{color:var(--onbg2);font-size:.9rem}
+.qr{background:#fff;border-radius:.5rem;padding:.2rem;aspect-ratio:1}
+.qr svg{width:100%;height:100%;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;padding:0 1.4rem;border-radius:99px;border:0;background:var(--red);color:#fff;font-size:1.05rem;font-weight:400;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn:focus-visible,.key:focus-visible,.give a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.tune{position:fixed;right:.6rem;top:.6rem;bottom:.6rem;z-index:70;width:min(21rem,calc(100vw - 1.2rem));overflow-y:auto;background:rgba(255,250,240,.97);color:var(--dark);border-radius:1rem;padding:1rem 1rem 1.2rem;font-size:.9rem;box-shadow:0 .8rem 2rem rgba(0,0,0,.4)}
+.tune h3{font-size:1.2rem;margin:0 5.6rem .3rem 0}
+.tune .fold{position:absolute;right:3.8rem;top:.6rem;min-height:2.9rem;padding:0 .8rem;border-radius:99px;border:0;background:#efe6d6;cursor:pointer;font-size:.85rem}
+.tune.min{bottom:auto;overflow:hidden}.tune.min>:not(h3):not(.x):not(.fold){display:none}
+@media(max-aspect-ratio:1/1){.tune{top:auto;left:.6rem;right:.6rem;width:auto;max-height:44vh}}
+.tune h4{margin:1rem 0 .3rem;font-size:.95rem;color:#1f5a3e}
+.tune label{display:grid;grid-template-columns:minmax(0,1fr) 3.2rem;gap:.1rem .5rem;margin:.45rem 0;align-items:center}
+.tune label input{grid-column:1/-1;width:100%;accent-color:#c8302f;height:1.6rem}
+.tune output{text-align:right;font-variant-numeric:tabular-nums}
+.tune .row{justify-content:flex-start;margin-top:.6rem}
+.tune .btn{min-height:2.5rem;font-size:.9rem;padding:0 1rem}
+.tune .note{color:var(--muted);font-size:.8rem;margin:.2rem 0}
+.opening.tuning{pointer-events:none}
+#badge{position:fixed;right:.4rem;bottom:.4rem;opacity:.9;pointer-events:none;white-space:nowrap;z-index:60;background:var(--red);color:#fff;font-size:.8rem;font-weight:700;padding:.25rem .7rem;border-radius:99px;display:none}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+#snow img{position:absolute;top:-8%;opacity:0;animation:fall linear infinite;filter:drop-shadow(0 0 1px rgba(40,80,130,.45)) drop-shadow(0 0 .3rem rgba(255,255,255,1)) drop-shadow(0 0 .8rem rgba(235,245,255,.9));will-change:transform,opacity}
+.opening{position:fixed;inset:0;z-index:20;background:#c9dbec var(--bgimg,url(images/bg.jpg)) center top/cover;color:var(--onbg);display:grid;place-items:center;text-align:center;padding:2rem;cursor:pointer;transition:opacity .7s}
+.opening.out{opacity:0;pointer-events:none}
+.opening .inner{display:grid;justify-items:center;gap:1.1rem;max-width:40rem}
+.opening .l1,.opening .l2{font-size:clamp(1.3rem,4.4vw,2rem);text-shadow:0 0 .6rem rgba(255,255,255,.95);opacity:0;animation:fade 1s ease-out forwards}
+.opening .l1{animation-delay:.4s}.opening .l2{animation-delay:2.6s}
+.mbox{position:relative;width:min(26rem,70vw,calc(50vh * var(--mbr,.625)));aspect-ratio:var(--mbr,1);perspective:1400px;opacity:0;animation:fade 1s ease-out 1.1s forwards}
+.mbox>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mb-gift{position:absolute;left:var(--gl);bottom:var(--gb);width:var(--gw);transition:transform .75s cubic-bezier(.2,.9,.3,1.25)}
+.mbox.open .mb-gift img{filter:drop-shadow(0 0 1.1rem rgba(255,221,140,.95))}
+.mbox.out .mb-gift{transform:translateY(-55%) scale(1.6);z-index:5}
+.mb-open,.mb-gift{opacity:0}
+.mbox.open .mb-open,.mbox.open .mb-gift{opacity:1;transition:opacity .25s}
+.mb-closed{transform-origin:50% 100%;transition:opacity .35s ease-out,transform .35s ease-out}
+.mbox:not(.open) .mb-closed{animation:jiggle 3.4s ease-in-out 3.2s infinite}
+.mbox.open .mb-closed{opacity:0;transform:scale(1.04)}
+@keyframes jiggle{0%,72%,100%{transform:none}77%{transform:rotate(-1.6deg)}83%{transform:rotate(1.4deg)}89%{transform:rotate(-.8deg)}94%{transform:rotate(.4deg)}}
+.opening .teaser{font-size:clamp(2rem,7.4vw,3.4rem);color:var(--red);opacity:0;animation:fade 1.2s ease-out 4s forwards;text-wrap:balance}
+.opening .cta{margin-top:.6rem;background:var(--red);color:#fff;border-radius:99px;padding:.7rem 1.8rem;font-size:1.25rem;opacity:0;animation:fade 1s ease-out 5.4s forwards,pulse 1.6s ease-in-out 6.4s infinite}
+.skip{position:absolute;right:1rem;top:1rem;min-height:2.75rem;padding:0 1.1rem;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:rgba(31,58,92,.6);color:#fff;cursor:pointer}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(4,16,11,.72);display:none;place-items:center;padding:1rem}
+.ov.on{display:grid}
+.modal{position:relative;width:min(36rem,100%);max-height:94%;overflow-y:auto;background:var(--cream);color:var(--dark);border-radius:1.4rem;padding:1.6rem 1.6rem 1.8rem;text-align:center}
+.giftcard{background:var(--cream) url(images/card-bg.png) center/100% 100% no-repeat;padding:2.6rem 2.2rem 2.6rem;overflow-x:hidden}
+.giftwrap{position:relative;width:min(13rem,48vw);margin:0 auto .4rem;isolation:isolate}
+.giftwrap .burst{position:absolute;left:50%;top:50%;width:230%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.3);opacity:0;z-index:-1;pointer-events:none}
+.giftwrap.on .burst{animation:burstin .7s ease-out forwards,spin 14s linear .7s infinite}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+#fx img{position:absolute;left:0;top:0;will-change:transform,opacity}
+.modal .giftwrap .gbox{width:100%}
+.modal .to,.modal .msg{font-size:clamp(1.3rem,4vw,1.6rem);line-height:1.6;font-family:Iansui,"Microsoft JhengHei",sans-serif;font-weight:400;text-wrap:balance}
+.modal .msg{margin:.2rem 0 .7rem}
+.wavy{text-decoration:underline wavy;text-decoration-thickness:.07em;text-underline-offset:.3em;text-decoration-skip-ink:none;-webkit-text-decoration-skip:none}
+.modal .meta{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
+.tags{display:flex;justify-content:center;gap:.35rem}
+.tag{font-size:.75rem;font-weight:700;color:#fff;padding:.1rem .55rem;border-radius:99px;white-space:nowrap}
+.x{position:absolute;right:.6rem;top:.6rem;width:2.9rem;height:2.9rem;border-radius:50%;border:0;background:#efe6d6;font-size:1.5rem;cursor:pointer;z-index:2}
+.reveal{display:none;border-top:1.5px dashed #d9cfbd;padding-top:1rem}
+.reveal.on{display:block;animation:rise .6s ease-out}
+.reveal h3{font-size:clamp(1.6rem,5vw,2.2rem)}
+.reveal .au{color:var(--muted);margin:.2rem 0 1rem}
+.qrbox{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:1rem;align-items:center;text-align:left;background:#f3ead9;border-radius:1.1rem;padding:1rem}
+.qrbox b{font:400 1.25rem/1.3 Iansui,"Microsoft JhengHei",sans-serif;display:block}
+.dest{font-size:.85rem;color:var(--muted);margin-top:.35rem;overflow-wrap:anywhere}
+.row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.btn.relay{background:#1f5a3e}
+.row.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.row.pair .btn{min-height:3.2rem;padding:.4rem .8rem;line-height:1.3;text-align:center;font-size:1rem}
+.row.pair .btn:only-child{grid-column:1/-1}
+.btn.two{flex-direction:column;gap:.15rem;padding:.5rem .7rem}.btn.two small{font-size:.72rem;opacity:.92;line-height:1.3;font-weight:400}
+.qrpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;text-align:center}
+.qrcard{background:#f3ead9;border-radius:1rem;padding:.8rem .7rem;display:flex;flex-direction:column;align-items:center;gap:.35rem}
+.qrcard .qr{width:min(8.5rem,100%)}
+.qrcard b{font:400 1.1rem/1.3 Iansui,"Microsoft JhengHei",sans-serif}
+.qrcard .dest{margin:0}
+.empty{padding:1.4rem;border:1.5px dashed #d9cfbd;border-radius:1rem;color:var(--muted)}
+.admin{text-align:left}
+.admin h3{font-size:1.5rem;margin-bottom:.6rem}
+.admin table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.6rem 0}
+.admin td,.admin th{padding:.35rem .3rem;border-bottom:1px solid #e3d9c6;text-align:left}
+.admin td.n,.admin th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pad{display:grid;grid-template-columns:repeat(3,4.2rem);gap:.6rem;justify-content:center;margin:1rem 0}
+.key{height:4.2rem;border-radius:1rem;border:0;background:#efe6d6;font-size:1.5rem;cursor:pointer}
+.dots{font-size:2rem;letter-spacing:.5rem;min-height:2.6rem;text-align:center}
+.warn{color:var(--red);font-weight:700}
+@keyframes wobble{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(-5deg)}80%{transform:rotate(5deg)}86%{transform:rotate(-3deg)}92%{transform:rotate(2deg)}}
+@keyframes lidoff{0%{transform:none}30%{transform:translateY(-38%) rotate(-10deg)}100%{transform:translate(42%,-95%) rotate(38deg);opacity:0}}
+@keyframes shake{0%,100%{transform:none}15%{transform:rotate(-7deg) scale(1.03)}30%{transform:rotate(7deg) scale(1.05)}45%{transform:rotate(-6deg) scale(1.05)}60%{transform:rotate(5deg) scale(1.06)}80%{transform:rotate(-2deg) scale(1.04)}}
+@keyframes burstin{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes twinkle{0%,100%{opacity:1;transform:translateX(-50%) scale(1)}50%{opacity:.75;transform:translateX(-50%) scale(.9)}}
+@keyframes drop{from{transform:translateY(-260%);opacity:0}to{transform:none;opacity:1}}
+@keyframes hop{0%,100%{transform:none}40%{transform:translateY(-18%)}}
+/* drift down slowly, glow, then fade away before reaching the bottom */
+@keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:var(--o,.85)}62%{opacity:var(--o,.85)}100%{transform:translate(var(--dx),var(--fy,80vh)) rotate(var(--rot,160deg));opacity:0}}
+@keyframes fade{from{opacity:0;transform:translateY(.6rem)}to{opacity:1;transform:none}}
+@keyframes sway{from{transform:translate(-50%,-12%) rotate(-5deg)}to{transform:translate(-50%,-12%) rotate(5deg)}}
+@keyframes orndrop{from{transform:translate(-50%,-300%);opacity:0}to{transform:translate(-50%,-12%);opacity:1}}
+@keyframes shimmer{0%,100%{filter:drop-shadow(0 0 .25rem rgba(255,221,140,.8)) brightness(1)}50%{filter:drop-shadow(0 0 .7rem rgba(255,236,170,1)) brightness(1.18)}}
+@keyframes findme{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@keyframes swing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@keyframes peek{0%,72%,100%{transform:none}78%{transform:rotateX(-9deg)}84%{transform:rotateX(-2deg)}90%{transform:rotateX(-7deg)}}
+@keyframes flagup{to{transform:rotate(0deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes rise{from{opacity:0;transform:translateY(1rem)}to{opacity:1;transform:none}}
+@media(min-width:820px) and (min-aspect-ratio:5/4){
+  body::before,.opening{background-position:center 62%}
+  .app{position:relative;max-width:none;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"scene" "give"}
+  .top{position:absolute;left:max(4vw,16px);top:max(.9rem,env(safe-area-inset-top));z-index:5}
+  .hero{position:absolute;left:max(4vw,16px);top:4.6rem;z-index:5;max-width:min(30vw,26rem);text-align:left}
+  .hero h1 img.timg{margin:0}
+  .hero p{margin-left:0}
+  .give{align-items:flex-start}
+  .findbtn{position:fixed;right:max(4vw,16px);top:max(.9rem,env(safe-area-inset-top));z-index:6}
+  .garland{margin:0 0 -.7rem;width:calc(78% * var(--gs,1))}
+  .hero h1{font-size:clamp(2rem,3.6vw,3.2rem)}
+  .hero h1 img.timg{height:calc(clamp(5rem,22vh,12rem) * var(--ts,1));width:auto;max-width:100%}
+  .hero p{font-size:clamp(.95rem,1.3vw,1.15rem)}
+}
+}
+/* online: the page scrolls so the tree can be big; the kiosk stays one screen */
+html.scroll{height:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+html.scroll body{height:auto;min-height:100vh;overflow:visible;touch-action:manipulation}
+html.scroll .app{overflow-x:clip}
+#more{position:fixed;left:50%;bottom:max(.8rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:.35rem;padding:.45rem 1rem;border:0;border-radius:99px;background:rgba(31,58,92,.82);color:#fff;font-size:.95rem;box-shadow:0 .4rem 1rem rgba(31,58,92,.3);cursor:pointer;animation:nudge 1.6s ease-in-out infinite;transition:opacity .3s}
+#more.gone{opacity:0;pointer-events:none}
+/* short phone screens: a more compact greeting leaves room for the tree and gifts */
+@media(max-width:600px) and (max-height:760px){html.scroll .garland{width:calc(min(15rem,56%) * var(--gs,1));margin-bottom:-.7rem}html.scroll .hero h1 img.timg{height:calc(clamp(4.2rem,10.5vh,8rem) * var(--ts,1))}html.scroll .hero p{font-size:.98rem;line-height:1.5}html.scroll .hero .hint{margin-top:.4rem;padding:.2rem .8rem;font-size:.88rem}html.scroll .app{gap:.45rem}}
+@keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,.35rem)}}
+html.scroll .app{height:auto;min-height:100%;grid-template-rows:auto auto auto auto;padding-bottom:max(2rem,env(safe-area-inset-bottom))}
+html.scroll .scene{min-height:0;margin-top:.4rem}
+/* phones/tablets online: title and tip above the tree, the longer greeting moves below it next to the give button */
+html.scroll .hero{display:contents}
+html.scroll .app{grid-template-areas:"top" "garl" "title" "hint" "scene" "sub" "give"}
+html.scroll .garland{grid-area:garl;justify-self:center}
+html.scroll #title{grid-area:title;justify-self:center;text-align:center}
+html.scroll #hint{grid-area:hint;justify-self:center;margin-top:.2rem}
+html.scroll #sub{grid-area:sub;justify-self:center;text-align:center;margin:0}
+html.scroll .give{gap:.6rem;padding-top:.4rem}
+html.scroll .give a{display:inline-flex;align-items:center;justify-content:center;min-height:3.2rem;padding:0 1.8rem;border-radius:99px;background:var(--red);color:#fff;text-decoration:none;text-shadow:none;font-size:1.1rem;box-shadow:0 .5rem 1.2rem rgba(120,20,20,.3);animation:pulse 2.4s ease-in-out infinite}
+html.nobanner #count{display:none}
+/* light backgrounds: soft white panels keep the greeting and the counts readable */
+.hero p#sub,.give .community{display:inline-block;background:rgba(255,255,255,.72);border-radius:1rem;padding:.3rem .9rem;box-shadow:0 .2rem .6rem rgba(31,58,92,.12);text-shadow:none!important}
+.give .community{font-size:.92rem;max-width:min(32em,94%)}
+.give .givenote{background:rgba(255,255,255,.6);border-radius:.8rem;padding:.25rem .8rem;text-shadow:none}
+html.kiosk .hero p#sub{max-width:92%}
+.hero .hint .hicon{display:inline-block;width:1.7em;height:1.7em;vertical-align:-.5em;margin:0 .1em;filter:drop-shadow(0 .1rem .15rem rgba(0,0,0,.25))}
+.hero .hint{display:inline-block;margin:.6rem auto 0;padding:.35rem 1rem;border-radius:1.2rem;max-width:min(30em,94%);line-height:1.75;text-wrap:pretty;background:rgba(255,255,255,.78);color:var(--onbg);font-size:clamp(.9rem,2.6vw,1.05rem);text-shadow:none;box-shadow:0 .2rem .6rem rgba(31,58,92,.15)}
+@media(min-width:820px) and (min-aspect-ratio:5/4){
+  html.scroll .app{grid-template-columns:minmax(17rem,30vw) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"hero scene" "give scene";column-gap:2vw;padding-top:4.4rem}
+  html.scroll .hero{display:block;position:static;align-self:start;max-width:none}
+  html.scroll .garland{justify-self:auto}html.scroll #title,html.scroll #sub{text-align:left}html.scroll #sub{margin:.4rem 0 0}html.scroll #hint{margin-top:.6rem}
+  html.scroll .give{position:static;align-self:start;align-items:flex-start;margin-top:1rem}
+  html.scroll .scene{margin-top:-3rem}
+  html.scroll .hero .hint{margin-left:0}
+}
+/* ---------- response effects: the more readers respond, the stronger ---------- */
+.gbox>.fx,.orn>.fx{position:absolute;left:50%;top:50%;width:160%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:-1;container-type:inline-size}
+.pile .gbox[class*=" fx"],.orn[class*=" fx"]{isolation:isolate}
+.gbox>.fxn,.orn>.fxn{position:absolute;right:-12%;top:-10%;z-index:3;min-width:1.25rem;padding:0 .3rem;border-radius:99px;background:#c8302f;color:#fff;font:700 .7rem/1.25rem system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff,0 .15rem .4rem rgba(0,0,0,.3);pointer-events:none}
+/* 1: warm golden glow that breathes */
+.fx1>.fx{background:radial-gradient(circle,rgba(255,220,120,1) 0,rgba(255,200,90,.6) 35%,transparent 66%);animation:fxbreathe 2.6s ease-in-out infinite}
+/* 2: brighter glow + two gold stars circling */
+.fx2>.fx{width:180%;background:radial-gradient(circle,rgba(255,236,150,1) 0,rgba(255,205,90,.7) 34%,transparent 64%);animation:fxspin 5s linear infinite}
+.fx2>.fx::before,.fx2>.fx::after{content:"✦";position:absolute;left:50%;transform:translateX(-50%);color:#ffd23d;font-size:26cqw;line-height:1;text-shadow:0 0 6px #fff,0 0 10px #ffd23d}
+.fx2>.fx::before{top:-6%}
+.fx2>.fx::after{bottom:-6%}
+/* 3: solid rainbow ring, spinning, with stars; the item bobs */
+.fx3>.fx{width:185%;background:conic-gradient(from 0deg,#ff4d4d,#ffb930,#ffe83d,#3ddc6a,#33b5ff,#8b5cff,#ff4db8,#ff4d4d);
+  -webkit-mask:radial-gradient(circle,transparent 40%,#000 42%,#000 56%,transparent 58%);mask:radial-gradient(circle,transparent 40%,#000 42%,#000 56%,transparent 58%);animation:fxspin 4s linear infinite}
+/* 4: big glowing rainbow aurora + hearts rising; the item bobs */
+.fx4>.fx{width:230%;background:conic-gradient(from 0deg,#ff4d4d,#ffb930,#ffe83d,#3ddc6a,#33b5ff,#8b5cff,#ff4db8,#ff4d4d);
+  -webkit-mask:radial-gradient(circle,rgba(0,0,0,.55) 0,#000 34%,#000 50%,transparent 68%);mask:radial-gradient(circle,rgba(0,0,0,.55) 0,#000 34%,#000 50%,transparent 68%);
+  filter:blur(3px) saturate(1.4);animation:fxspin 3s linear infinite}
+.fx4>.fx::after{content:"♥";position:absolute;left:50%;top:40%;transform:translateX(-50%);color:#ff4d7d;font-size:30cqw;text-shadow:0 0 6px #fff;filter:none;animation:fxhearts 2.2s ease-out infinite}
+.fx3>img,.fx4>img{animation:fxbob 1.8s ease-in-out infinite}
+.fx3 img,.fx4 img{filter:drop-shadow(0 0 .3rem #fff) drop-shadow(0 0 .2rem rgba(255,220,120,.9))}
+@keyframes fxbreathe{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(.85)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}}
+@keyframes fxspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes fxbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8%) scale(1.04)}}
+@keyframes fxhearts{0%{opacity:0;transform:translate(-50%,30%) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%) scale(1.1)}}
+
+/* ---------- gifts call out: a random gift wiggles and says who it's for ---------- */
+.pile .gbox.wig>img,.orn.wig img{animation:wig .9s ease-in-out}
+@keyframes wig{0%,100%{transform:none}15%{transform:rotate(-9deg) translateY(-6%)}35%{transform:rotate(8deg) translateY(-8%)}55%{transform:rotate(-6deg)}75%{transform:rotate(4deg)}}
+.bubble{position:absolute;z-index:300;transform:translate(-50%,-100%);max-width:min(15rem,70vw);padding:.4rem .8rem;border-radius:1rem;background:#fffdf6;color:#5a3412;font-size:.92rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 .35rem .9rem rgba(31,58,92,.25);border:1.5px solid #f2c14e;cursor:pointer;animation:bubin .35s cubic-bezier(.3,1.6,.5,1) both}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-.45rem;width:.8rem;height:.8rem;background:#fffdf6;border-right:1.5px solid #f2c14e;border-bottom:1.5px solid #f2c14e;transform:translateX(-50%) rotate(45deg)}
+.bubble b{color:#c8302f;font-weight:400}
+.bubble.out{animation:bubout .4s ease-in forwards}
+@keyframes bubin{from{opacity:0;transform:translate(-50%,-80%) scale(.6)}to{opacity:1;transform:translate(-50%,-100%) scale(1)}}
+@keyframes bubout{to{opacity:0;transform:translate(-50%,-120%) scale(.9)}}
+
+/* ---------- now and then: a shooting star or Santa crosses the sky behind the tree ---------- */
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#sky .shoot{position:absolute;width:9rem;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95));filter:drop-shadow(0 0 .35rem #fff) drop-shadow(0 0 .8rem rgba(255,236,170,.9));transform-origin:100% 50%}
+#sky .shoot::after{content:"";position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px rgba(255,245,200,.95)}
+#sky .santa{position:absolute;width:min(11rem,34vw);filter:drop-shadow(0 0 .5rem rgba(255,255,255,.9))}
+
+/* ---------- zoom: on phones the tree opens full screen at double size, pan with a finger ---------- */
+#zoomBtn{position:absolute;right:.2rem;top:.2rem;z-index:250;display:none;align-items:center;gap:.3rem;padding:.45rem .85rem;border:0;border-radius:99px;background:rgba(31,58,92,.85);color:#fff;font-size:.9rem;box-shadow:0 .3rem .8rem rgba(31,58,92,.3);cursor:pointer}
+@media(max-width:819px){html.scroll #zoomBtn{display:inline-flex}}
+#zoomer{position:fixed;inset:0;z-index:35;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#c9dbec var(--bgimg,url(images/bg.jpg)) center/cover;touch-action:pan-x pan-y}
+#zoomer .scene{margin:0}
+#zoomBar{position:fixed;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:36;display:flex;align-items:center;gap:.6rem;padding:.4rem .5rem .4rem 1rem;border-radius:99px;background:rgba(255,255,255,.92);color:var(--onbg);font-size:.88rem;box-shadow:0 .4rem 1rem rgba(31,58,92,.3);white-space:nowrap}
+#zoomBar button{border:0;border-radius:99px;background:var(--red);color:#fff;padding:.45rem 1rem;font-size:.9rem;cursor:pointer}
+html.zooming #more{display:none}
+html.pinched #snow,html.pinched #sky,html.pinched .bubble,html.pinched #more{display:none}
+html.pinched *,html.pinched *::before,html.pinched *::after{animation-play-state:paused!important}
+html.pinched .fx,html.pinched .orn img,html.pinched .gbox img,html.pinched .stage .star,html.pinched .flake,html.pinched .bauble img{filter:none!important}
+
+/* ---------- friends around the tree + milestone strip ---------- */
+.critters{position:absolute;inset:0;pointer-events:none;z-index:3}
+.critters.back{z-index:0}
+.critter{position:absolute;filter:drop-shadow(0 .4rem .5rem rgba(31,58,92,.25));transform-origin:50% 100%}
+/* each creature has its own movement (config creatures[].move); --sx mirrors a flipped one */
+.critter{--sx:1}.critter.flip{--sx:-1}
+.critter.m-breathe{animation:cbreathe 3.2s ease-in-out infinite}
+.critter.m-hop{animation:chop 4.2s ease-in-out infinite}
+.critter.m-fly{animation:none;z-index:6!important}
+.critter.m-glide{animation:cglide 6s ease-in-out infinite;transform-origin:50% 50%}
+.critter.m-tilt{animation:ctilt 5s ease-in-out infinite;transform-origin:45% 90%}
+.critter.m-nod{animation:cnod 4.6s ease-in-out infinite;transform-origin:40% 100%}
+.critter.m-sway{animation:csway 5.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes cbreathe{0%,100%{transform:scaleX(var(--sx)) translateY(0)}50%{transform:scaleX(var(--sx)) translateY(-3%) scale(1.01,.99)}}
+/* rabbit: two little hops, then rests */
+@keyframes chop{0%,40%,100%{transform:scaleX(var(--sx)) translateY(0) scale(1,1)}8%{transform:scaleX(var(--sx)) translateY(0) scale(1.04,.94)}14%{transform:scaleX(var(--sx)) translateY(-12%) scale(.97,1.04)}20%{transform:scaleX(var(--sx)) translateY(0) scale(1.05,.94)}26%{transform:scaleX(var(--sx)) translateY(-8%) scale(.98,1.03)}32%{transform:scaleX(var(--sx)) translateY(0) scale(1.03,.97)}}
+/* flying squirrel: drifts in a lazy loop, tilting with the air */
+@keyframes cglide{0%,100%{transform:scaleX(var(--sx)) translate(0,0) rotate(0)}25%{transform:scaleX(var(--sx)) translate(-6%,-8%) rotate(-6deg)}50%{transform:scaleX(var(--sx)) translate(-2%,4%) rotate(3deg)}75%{transform:scaleX(var(--sx)) translate(5%,-3%) rotate(5deg)}}
+/* owl: tilts its head one way, then the other, now and then */
+@keyframes ctilt{0%,30%,100%{transform:scaleX(var(--sx)) rotate(0)}38%,52%{transform:scaleX(var(--sx)) rotate(-9deg)}60%,74%{transform:scaleX(var(--sx)) rotate(7deg)}82%{transform:scaleX(var(--sx)) rotate(0)}}
+/* deer: lowers its head to nibble, lifts it again */
+@keyframes cnod{0%,45%,100%{transform:scaleX(var(--sx)) rotate(0) translateY(0)}55%,68%{transform:scaleX(var(--sx)) rotate(6deg) translateY(2%)}62%{transform:scaleX(var(--sx)) rotate(4deg) translateY(1%)}78%{transform:scaleX(var(--sx)) rotate(-1deg)}}
+/* bear: a slow, heavy sway from foot to foot */
+@keyframes csway{0%,100%{transform:scaleX(var(--sx)) rotate(-2.5deg)}50%{transform:scaleX(var(--sx)) rotate(2.5deg) translateY(-1.5%)}}
+.mile{display:grid;justify-items:center;gap:.3rem;width:min(26rem,94%);background:rgba(255,255,255,.72);border-radius:1rem;padding:.5rem .8rem .55rem;box-shadow:0 .2rem .6rem rgba(31,58,92,.12);color:var(--onbg)}
+.mile .mrow{display:flex;gap:.35rem;justify-content:center;flex-wrap:wrap}
+.mile .mi{width:2.3rem;height:2.3rem;border-radius:50%;background:rgba(31,58,92,.08);display:grid;place-items:center;overflow:hidden}
+.mile .mi img{width:88%;height:88%;object-fit:contain;filter:brightness(0) opacity(.45)}
+.mile .mi.on{background:#fff7dd;box-shadow:0 0 0 2px #f2c14e}
+.mile .mi.on img{filter:none}
+.mile .mi.q{color:rgba(31,58,92,.45);font-weight:700}
+.mile .mbar{width:100%;height:.55rem;border-radius:99px;background:rgba(31,58,92,.12);overflow:hidden}
+.mile .mbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f2c14e,#c8302f)}
+.mile p{margin:0;font-size:.85rem;text-align:center;line-height:1.4}
+html.kiosk .mile .mi{width:2rem;height:2rem}
+@media(max-width:480px){.mile .mrow{gap:.2rem;flex-wrap:nowrap}.mile .mi{width:calc((100vw - 5rem)/8.6);height:calc((100vw - 5rem)/8.6);font-size:.8rem}}
+.hello{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:45;display:grid;justify-items:center;gap:.4rem;padding:1rem 1.4rem;border-radius:1.2rem;background:rgba(255,253,246,.96);color:#5a3412;box-shadow:0 .8rem 2rem rgba(31,58,92,.3);font-size:1.1rem;animation:bubin .5s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none}
+.hello img{width:7rem}
+.hello.out{animation:bubout .6s ease-in forwards}
+@media(max-width:480px){#logo{max-width:48vw;height:1.15rem;padding:.25rem .4rem}.findbtn{padding:0 .75rem;font-size:.82rem;min-height:2.4rem}}
+@media(max-width:420px){.qrbox{grid-template-columns:6.5rem minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}#snow{display:none}}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<div id="badge"></div>
+<div id="sky" aria-hidden="true"></div>
+<div id="decor" aria-hidden="true"></div>
+
+<main class="app">
+  <header class="top"><img id="logo" src="images/logo.png" alt="國立公共資訊圖書館"><button class="findbtn" id="findBtn" hidden></button></header>
+  <section class="hero"><img class="garland" id="garland" src="images/deco-garland.png" alt=""><h1 id="title"></h1><p id="sub"></p><p class="hint" id="hint" hidden></p></section>
+  <section class="scene" id="scene" aria-label="耶誕樹與樹下的禮物">
+    <button id="zoomBtn" type="button">🔍 放大耶誕樹</button>
+    <div class="stage" id="stage">
+      <div class="critters back" id="crittersBack"></div>
+      <img class="tree" src="images/tree.png" alt="">
+      <img class="star" id="star" src="images/star.png" alt="">
+      <div class="sparks" id="sparks"></div>
+      <div class="orns" id="orns"></div>
+      <div class="critters" id="critters"></div>
+      <div class="pile" id="pile"></div>
+      <div class="count" id="count"></div>
+    </div>
+  </section>
+  <footer class="give" id="give"></footer>
+  <button id="more" class="gone" type="button">往下看看禮物 ↓</button>
+</main>
+
+<div class="opening" id="opening" role="button" tabindex="0" aria-label="開始">
+  <button class="skip" id="skip" hidden>跳過</button>
+  <div class="inner">
+    <div class="l1 disp" id="oL1"></div>
+    <div class="mbox" id="mbox">
+      <img class="mb-open" src="images/mailbox-open.png" alt="">
+      <div class="gbox mb-gift" id="oGift"></div>
+      <img class="mb-closed" src="images/mailbox-closed.png" alt="">
+    </div>
+    <div class="l2 disp" id="oL2"></div>
+    <div class="teaser disp" id="oTeaser"></div>
+    <div class="cta disp" id="oCta"></div>
+  </div>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mTo">
+  <div class="modal giftcard">
+    <button class="x" data-close="ov" aria-label="關閉">×</button>
+    <button class="snd" id="sndBtn" type="button" aria-label="音效開關"></button>
+    <div class="giftwrap" id="mWrap"><img class="burst" src="images/burst.png" alt=""><div class="gbox wob" id="mGift"><img id="mBody" alt=""><img class="lid" id="mLid" alt=""><img class="opn" id="mOpn" alt="" hidden></div></div>
+    <div class="tags" id="mTags"></div>
+    <h2 class="to" id="mTo" style="margin-top:.5rem"></h2>
+    <p class="msg" id="mMsg"></p>
+    <div class="meta" id="mMeta"></div>
+    <div class="row"><button class="btn" id="mOpen"></button><button class="btn ghost" id="mNext"></button></div>
+    <div class="reveal" id="mReveal">
+      <h3 id="mTitle"></h3>
+      <div class="au" id="mAuthor"></div>
+      <div id="mAct"></div>
+    </div>
+    <div class="resp" id="mThx" hidden></div>
+  </div>
+</div>
+
+<div id="fx" aria-hidden="true"></div>
+
+<div class="ov" id="tk" role="dialog" aria-modal="true" aria-labelledby="tkLine">
+  <div class="modal giftcard">
+    <button class="x" data-close="tk" aria-label="關閉">×</button>
+    <img class="ornbig" id="tkImg" alt="">
+    <div class="tags" id="tkTags"></div>
+    <p class="tkline" id="tkLine"></p>
+    <p class="msg" id="tkMsg"></p>
+    <div class="row"><button class="btn" id="tkGo"></button></div>
+  </div>
+</div>
+
+<div class="ov" id="fd" role="dialog" aria-modal="true" aria-labelledby="fdTitle">
+  <div class="modal giftcard">
+    <button class="x" data-close="fd" aria-label="關閉">×</button>
+    <h2 class="to" id="fdTitle"></h2>
+    <form class="fdrow" id="fdForm"><input id="fdInput" autocomplete="off" aria-label="你的名稱"><button class="btn" type="submit">找</button></form>
+    <div id="fdOut"></div>
+  </div>
+</div>
+
+<div class="ov" id="adm" role="dialog" aria-modal="true" aria-label="管理">
+  <div class="modal admin" id="admBody"></div>
+</div>
+
+<script>
+const BOOT=DATA=>{
+const C=window.CONFIG||{},T=Object.assign({title:'',subtitle:'',hint:'',counter:'份禮物等著被打開',another:'換一份看看',open:'拆開禮物',borrowWeb:'去借這本書',borrowKiosk:'用手機掃描，馬上借這本書',relay:'讀完了？掛一個裝飾回禮',relayKiosk:'讀完了？掃描回禮',relayKioskSub:'會自動帶入禮物編號 {gid}，留一句謝謝、掛一個裝飾',relaySoon:'回禮表單即將開放',giveWeb:'送一份禮物，或掛一個裝飾回禮',giveKiosk:'用手機掃描：送一份禮物，或掛一個裝飾回禮',giveSoon:'',gotThanks:'收到 {n} 份回禮',thanksLine:'{from} 掛上這個{style}，謝謝「送給{gto}的你」這份禮物：',goGift:'去看看這份禮物',findGiftItem:'你送出的禮物：送給{gto}的你',findOrnItem:'你掛的{style}，謝謝「送給{gto}的你」這份禮物',shiny:'閃亮版',secret:'隱藏版',community:'樹上已有 {o} 個回禮裝飾',communitySecret:'・{s} 位讀者解鎖了隱藏版',findMine:'找我的禮物和裝飾',findSumGift:'你送出 {g} 份禮物（共收到 {n} 份回禮）。',findSumOrn:'你在樹上掛了 {o} 個裝飾。',findTitle:'輸入你在表單留的名稱',findNone:'還沒有找到這個代號的禮物或裝飾；新的回覆審核後才會出現。',findSum:'你送出 {g} 份禮物（共收到 {n} 份回禮），掛了 {o} 個裝飾。'},C.text||{});
+const tpl=(s,o)=>String(s||'').replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m);
+const NGC=Math.max(1,+C.giftColors||6);
+const ALL=DATA.gifts||[],STATS=DATA.stats||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const TODAY=C.previewDate||ymd(new Date());
+// each gift gets a random-looking wrapping colour from its id, so it stays the same everywhere
+const ci=g=>{const k=String(g&&g.id||'');let h=2166136261;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%NGC};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---------- mode ----------
+const qs=new URLSearchParams(location.search);
+if(qs.get('kiosk'))store.set('xmasbb_machine',qs.get('kiosk').toUpperCase());
+const MACHINE=store.get('xmasbb_machine',null);
+const KIOSK=!!MACHINE;
+if(!KIOSK)document.documentElement.classList.add('scroll');
+// background picture: config.bgImage (default images/bg.jpg)
+if(C.bgImage&&/^images\/[\w.-]+\.(jpe?g|png|webp)$/i.test(C.bgImage))document.documentElement.style.setProperty('--bgimg',`url(${C.bgImage})`);
+if(KIOSK){document.documentElement.classList.add('kiosk');document.addEventListener('contextmenu',e=>e.preventDefault())}
+
+// ---------- logging ----------
+let logOK=true;
+const log=(a,id,title)=>{
+  if(!KIOSK){if(window.goatcounter&&window.goatcounter.count)try{window.goatcounter.count({path:a+(id?'/'+id:''),title:title||a,event:true})}catch(e){}return}
+  // kiosks also send each click to GoatCounter as kiosk-A/open/G012 etc. (config.kioskStats); the local log below is always kept,
+  // so if the network is down nothing is lost: export the CSV from the admin panel as before
+  if(C.kioskStats!==false&&C.goatcounter&&/^[a-z0-9-]+$/i.test(C.goatcounter))try{const im=new Image();im.referrerPolicy='no-referrer';
+    im.src=`https://${C.goatcounter}.goatcounter.com/count?p=${encodeURIComponent('kiosk-'+MACHINE+'/'+a+(id?'/'+id:'')).replace(/%2F/g,'/')}&t=${encodeURIComponent(title||a)}&e=true&rnd=${Math.random().toString(36).slice(2)}`}catch(e){}
+  const L=store.get('xmasbb_log',[]),seq=store.get('xmasbb_seq',0)+1,d=new Date();
+  L.push([MACHINE+'-'+seq,ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()),a,id||'']);
+  logOK=store.set('xmasbb_log',L)&&store.set('xmasbb_seq',seq);
+};
+// returning visitors (online only): this browser keeps just the dates it visited, nothing personal.
+// Once per day it sends one GoatCounter event: visit/new on the first day, visit/return after that,
+// plus visit/day-N (N = how many different days this browser has come; 5 or more counts as day-5).
+// In GoatCounter, the total for visit/day-2 = people who came back at least once.
+if(!KIOSK){const today=ymd(new Date()),V=store.get('xmasbb_visits',[]);
+  if(!V.includes(today)){V.push(today);store.set('xmasbb_visits',V.slice(-60));
+    if(C.goatcounter&&/^[a-z0-9-]+$/i.test(C.goatcounter)){const n=Math.min(V.length,5),send=(path,title)=>{new Image().src=`https://${C.goatcounter}.goatcounter.com/count?p=${encodeURIComponent(path).replace(/%2F/g,"/")}&t=${encodeURIComponent(title)}&e=true&rnd=${Math.random().toString(36).slice(2)}`};
+      send(V.length===1?'visit/new':'visit/return',V.length===1?'第一次來':'回訪');send('visit/day-'+n,n>=5?'來過 5 天以上':'第 '+n+' 天來')}}}
+if(!KIOSK&&C.goatcounter&&/^[a-z0-9-]+$/i.test(C.goatcounter)){const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://'+C.goatcounter+'.goatcounter.com/count';document.head.appendChild(s)}
+
+// ---------- data ----------
+const gifts=ALL.filter(g=>g.date&&g.date<=TODAY);
+const latest=gifts.reduce((m,g)=>g.date>m?g.date:m,'');
+const byId=id=>ALL.find(g=>g.id===id);
+const TH=(DATA.thanks||[]).filter(t=>t.id&&(!t.date||t.date<=TODAY));
+const thLatest=TH.reduce((m,t)=>t.date>m?t.date:m,'');
+const ON=Object.assign({names:['鈴鐺','星星','薑餅人','拐杖糖','聖誕襪','雪花'],secretNames:['向日葵倉鼠','耶誕帽倉鼠','松果倉鼠','圍巾垂耳兔','胡蘿蔔兔','三花貓','暹羅貓','橘貓','虎斑貓','俄羅斯藍貓','英國短毛貓','子彈列車','紅白特快車','阿里山小火車','捷運列車','輕軌列車','綠白區間車','柴犬','貴賓狗','邊境牧羊犬','柯基','哈士奇','黃金獵犬','國資圖徽章']},C.ornaments||{});
+// hidden badges: the backend gives each person consecutive numbers, so their badges differ one after another; adding a name in config.secretNames (and its image) adds a badge
+const SK=t=>((Math.max(1,+t.secret||1)-1)%Math.max(1,ON.secretNames.length))+1;
+const ornImg=t=>t.tier===3&&t.secret?`images/orn-secret-${SK(t)}.png`:`images/orn-${t.style||1}.png`;
+const ornName=t=>t.tier===3&&t.secret?(ON.secretNames[SK(t)-1]||'隱藏版裝飾'):(ON.names[(t.style||1)-1]||'裝飾');
+const thFor=id=>TH.filter(t=>t.to===id).sort((a,b)=>b.date.localeCompare(a.date));
+// gift artwork: gift-N.png (+ lid-N.png that flies off) or gift-N.png + open-N.png (swapped in when opened); a missing lid is dropped
+addEventListener('error',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('lid')){if(t.id==='mLid')t.hidden=true;else t.remove()}},true);
+let hasOpen=false;
+// box artwork: basic boxes gift-1…N / open-1…N (N = config.giftColors); a hidden-version gift (tier 3, 3+ participations) uses gift-secret-K / open-secret-K
+const boxKey=g=>g&&g.tier===3&&g.secret&&!g.o?'secret-'+(((+g.secret-1)%Math.max(1,+C.secretBoxes||6))+1):String(ci(g)+1);
+const boxImgs=g=>{const n=boxKey(g);return `<img src="images/gift-${n}.png" alt="">`+(C.giftLids?`<img class="lid" src="images/lid-${n}.png" alt="">`:'')};
+const ALLOW=(C.allowedDomains||[]).map(d=>String(d).toLowerCase());
+const safeUrl=u=>{try{const x=new URL(String(u||'').trim());return x.protocol==='https:'&&!x.username&&!x.password&&ALLOW.includes(x.hostname.toLowerCase())?x.href:''}catch(e){return ''}};
+const SITE=C.siteUrl?String(C.siteUrl).replace(/\/?$/,'/'):'';
+const hostOf=u=>{try{return new URL(u).hostname}catch(e){return ''}};
+// no link pasted for this book yet: search the platform for its title, else the platform's home page
+const searchUrl=g=>{const t=String(g&&g.t||'').replace(/^《|》$/g,'').trim();if(!t||!C.borrowSearchUrl)return '';return safeUrl(String(C.borrowSearchUrl).replace('{q}',encodeURIComponent(t)))};
+const borrowLink=g=>{const direct=safeUrl(g.url)||searchUrl(g)||safeUrl(C.defaultBorrowUrl);if(!direct)return {href:'',direct:''};
+  const q='go.html?g='+encodeURIComponent(g.id)+'&s='+(KIOSK?encodeURIComponent(MACHINE):'w');
+  return {href:KIOSK?(SITE?SITE+q:direct):(SITE?SITE+q:q),direct}};
+const qrSvg=url=>{try{const q=qrcode(0,'M');q.addData(url);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}};
+
+// ---------- text ----------
+$('title').textContent=T.title;
+if(T.titleImage){const im=new Image();im.className='timg';im.alt=T.title||'';im.onload=()=>{$('title').textContent='';$('title').appendChild(im)};im.src=T.titleImage}$('sub').textContent=T.subtitle;if(T.hint&&!KIOSK){$('hint').innerHTML=esc(T.hint).replace('{gift}','<img class="hicon" src="images/gift-1.png" alt="禮物">').replace('{orn}','<img class="hicon" src="images/orn-1.png" alt="裝飾">');$('hint').hidden=false}$('sub').hidden=!T.subtitle;
+$('mOpen').textContent=T.open;$('mNext').textContent=T.another;
+if(C.previewDate){$('badge').style.display='block';$('badge').textContent='預覽模式：'+(+C.previewDate.slice(5,7))+'/'+(+C.previewDate.slice(8,10))+(KIOSK?'・機台 '+MACHINE:'')}
+
+// ---------- snow ----------
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  // snowflakes: images/snow-1 … snow-N.png (N = config.snowImages, default 8); each falls slowly, glows and fades out
+  const NS=Math.max(1,+C.snowImages||8),cnt=KIOSK?22:18;
+  let h='';for(let i=0;i<cnt;i++){const s=1.3+Math.random()*1.6,d=16+Math.random()*14;h+=`<img src="images/snow-${1+i%NS}.png" alt="" style="left:${(Math.random()*100).toFixed(1)}%;width:${s.toFixed(2)}rem;animation-duration:${d.toFixed(1)}s;animation-delay:-${(Math.random()*d).toFixed(1)}s;--dx:${(Math.random()*14-7).toFixed(1)}vw;--fy:${(55+Math.random()*40).toFixed(0)}vh;--rot:${(Math.random()*240-120).toFixed(0)}deg;--o:${(.6+Math.random()*.4).toFixed(2)}">`}
+  $('snow').innerHTML=h;
+}
+
+// ---------- stage: keep the tree whole inside whatever height is left ----------
+// the tree grows to fill the space left (tree.png is 900 x 1100); the pile scales with it
+// layout adapts to each image's real shape; config.layout fine-tunes it (adjust live with ?tune=1 or the admin panel)
+const LY=Object.assign({treeScale:100,treeLift:0,treeSink:18,pileScale:100,bannerScale:100,titleScale:100,garlandScale:100,ornTop:12,ornBottom:68,ornWidth:84,ornSize:11.5},C.layout||{});
+if(C.starTop==null)C.starTop=8;if(C.starLeft==null)C.starLeft=50;
+const treeImg=document.querySelector('.stage .tree'),BI=new Image();BI.src='images/deco-banner.png';
+const TR=()=>treeImg.naturalWidth?treeImg.naturalHeight/treeImg.naturalWidth:1100/900;
+const BR=()=>BI.naturalWidth?BI.naturalHeight/BI.naturalWidth:160/900;
+const applyVars=()=>{const r=document.documentElement.style;r.setProperty('--ts',LY.titleScale/100);r.setProperty('--gs',LY.garlandScale/100)};applyVars();
+const SCROLL=!KIOSK;let lastW=0,ZOOM=false,GEO=null;
+// the layout viewport height: unlike innerHeight it does not shrink while the reader pinch-zooms (iOS)
+const VH=()=>document.documentElement.clientHeight||innerHeight;const pinched=()=>!!(window.visualViewport&&visualViewport.scale>1.05);
+// online the page scrolls, so the tree is sized from the width and the scene grows to fit it; the kiosk keeps one screen
+// the gift count can sit on its own ribbon (deco-banner.png) or, with config.countBanner:false, in the line above the give button
+const BSC=()=>C.countBanner===false?0:LY.bannerScale/100;
+if(C.countBanner===false)document.documentElement.classList.add('nobanner');
+const fit=()=>{const sc=$('scene'),W=sc.clientWidth;let H=sc.clientHeight;if(!W||(!H&&!SCROLL))return;lastW=W;
+  const wide=matchMedia('(min-width:820px) and (min-aspect-ratio:5/4)').matches;
+  // the count ribbon (deco-banner.png, 900 x 160) gets its own strip under the pile, so it never covers a gift
+  const tr0=TR(),br=BR(),SK=LY.treeSink/100,SH=.07,ps=LY.pileScale/100,kH=BSC()*br*1.06+.19*ps/1.15+LY.treeLift/115+tr0*(1-SK)+SH,top=sc.getBoundingClientRect().top+scrollY,kL=BSC()*br*1.06,kP=.5*ps/1.15,
+    // phones: keep at least the top of the gift pile on the first screen (tree never smaller than 62% of the width)
+    fitPile=wide?Infinity:Math.max(W*.6,(VH()-top-12)/(kH-kL)),
+    tws=ZOOM?W*.9:SCROLL?Math.max(160,Math.min(W*(wide?.74:.96),wide?760:640,VH()*(wide?1.1:.95)/kH,fitPile)*LY.treeScale/100):0,u=SCROLL?tws/1.15:Math.max(80,Math.min(W*.95,H/(1.15*br+.19+tr0*(1-SK)+SH)));
+  const bw=Math.min(W*.92,u*1.15)*BSC(),bh=bw*br,gap=Math.max(4,bh*.06),lift=bh+gap;
+  const base=lift+u*.19*ps+u*LY.treeLift/100,tw=SCROLL?tws:Math.max(60,Math.min(u*LY.treeScale/100*(1.15),W*.98,(H-base)/(tr0*(1-SK)+SH))),th=tw*tr0,tb=base-th*SK;
+  if(SCROLL){H=Math.ceil(tb+th+tw*SH+6);sc.style.height=H+'px'}
+  const pw=Math.min(W,u*1.45*ps),ph=u*.5*ps,sw=tw*.18,ST=C.starTop/100;
+  const tr=$('stage').querySelector('.tree');tr.style.width=tw+'px';tr.style.bottom=tb+'px';
+  const p=$('pile');p.style.width=pw+'px';p.style.height=ph+'px';p.style.bottom=lift+'px';
+  const c=$('count');c.style.width=bw+'px';c.style.height=bh+'px';c.style.setProperty('--bpad',(bh*.22)+'px');
+  let fs=bh*.3;c.style.fontSize=fs+'px';const inner=c.firstElementChild;
+  while(inner&&inner.scrollWidth>bw*.66&&fs>8){fs-=1;c.style.fontSize=fs+'px'}
+  const st=$('star');st.style.width=sw+'px';st.style.top=(H-tb-th+th*ST-sw/2)+'px';st.style.left=(W/2+tw*(C.starLeft-50)/100)+'px';
+  const sp=$('sparks');sp.style.width=tw+'px';sp.style.height=th+'px';sp.style.bottom=tb+'px';
+  GEO={W,H,tw,th,tb,lift,pw,ph};if(window.placeCritters)requestAnimationFrame(placeCritters);
+  const on=$('orns');on.style.width=tw+'px';on.style.height=th+'px';on.style.bottom=tb+'px'};
+new ResizeObserver(()=>{if(SCROLL&&$('scene').clientWidth===lastW)return;fit()}).observe($('scene'));
+if(SCROLL){const more=$('more'),cue=()=>{const p=$('pile').getBoundingClientRect();more.classList.toggle('gone',scrollY>40||p.bottom<innerHeight+8||p.top+p.height*.5<innerHeight)};
+  addEventListener('scroll',cue,{passive:true});addEventListener('resize',cue);setTimeout(cue,1200);
+  more.addEventListener('click',()=>{$('pile').scrollIntoView({behavior:'smooth',block:'center'})})}
+if(SCROLL){let hh=0;const ro=new ResizeObserver(()=>{const h=$('scene').getBoundingClientRect().top+scrollY;if(Math.abs(h-hh)>4){hh=h;fit()}});['title','hint','garland','sub'].forEach(i=>ro.observe($(i)));ro.observe(document.querySelector('.top'))}
+if(SCROLL){let lastH=VH();addEventListener('resize',()=>{if(pinched())return;if(Math.abs(VH()-lastH)>120){lastH=VH();fit()}})}
+// while the reader pinch-zooms, pause snow, sky, bubbles and glow effects: re-drawing them at high zoom can use up a phone's memory and make the browser reload the page
+if(window.visualViewport){const pz=()=>document.documentElement.classList.toggle('pinched',pinched());visualViewport.addEventListener('resize',pz);pz()}fit();treeImg.addEventListener('load',fit);BI.onload=fit;
+
+// ---------- decorations (all images replaceable; switch each off in config.decor) ----------
+const D=Object.assign({baubles:true,garland:true,sparkles:true,snowflakes:true},C.decor||{});
+if(!D.garland)$('garland').hidden=true;
+const WIDE=matchMedia('(min-width:820px) and (min-aspect-ratio:5/4)');
+// [x %, string length vh, size vmin, image]
+const BP=[[3,20,7,1],[57,2,4.2,3],[66,6,4.8,1],[75,1,3.8,2],[83,12,6,2],[91,24,7,1],[97,14,5.2,3]];
+const BL=[[35,14,4.6,1],[42,5,3.6,2],[60,11,4.2,3],[68,23,5.2,1],[78,7,3.8,2],[88,19,5,3],[96,9,4.2,1]];
+const FP=[[6,42,5],[94,50,4],[7,70,3.5],[93,80,5]],FLW=[[34,58,3.2],[94,34,4],[86,82,3],[30,86,3.6]];
+const decor=()=>{let h='';const w=WIDE.matches;
+  if(D.baubles)(w?BL:BP).forEach(([x,l,sz,i],k)=>{const d=3.6+((k*7)%5)*.5;h+=`<div class="bauble" style="left:calc(${x}% - ${sz/2}vmin);width:max(2rem,${sz}vmin);animation-duration:${d}s;animation-delay:-${(k*1.3)%d}s"><i style="height:${l}vh"></i><img src="images/deco-bauble-${i}.png" alt=""></div>`});
+  if(D.snowflakes)(w?FLW:FP).forEach(([x,y,sz],k)=>{h+=`<img class="flake" src="images/deco-snowflake.png" alt="" style="left:${x}%;top:${y}%;width:max(1.6rem,${sz}vmin);margin-left:-${sz/2}vmin;animation-direction:${k%2?'reverse':'normal'}">`});
+  $('decor').innerHTML=h};
+decor();WIDE.addEventListener('change',decor);
+if(D.sparkles)$('sparks').innerHTML=[[30,28],[68,22],[22,50],[80,46],[42,64],[63,72],[14,80],[87,76],[54,40]].map(([x,y],k)=>`<img src="images/deco-sparkle.png" alt="" style="left:${x}%;top:${y}%;width:${7+(k%3)*2}%;animation-duration:${2.2+(k%4)*.5}s;animation-delay:${(k*.45).toFixed(2)}s">`).join('');
+
+// ---------- pile: grows row by row as gifts arrive, up to 45 boxes ----------
+// gifts whose giver chose an ornament (g.o) hang on the tree; the rest sit in the pile as boxes
+const asOrn=g=>({style:g.o,tier:g.tier||1,secret:g.secret||0});
+// more responses (g.n), stronger effect: 1 warm glow, 2 sparkles, 3 rainbow halo, 4 aurora rainbow + rising hearts
+const FXL=(C.fxLevels||[1,3,5,8]).map(Number);
+const fxOf=g=>{const n=+g.n||0;let l=0;FXL.forEach((t,i)=>{if(n>=t)l=i+1});return l};
+const fxHtml=(l,n)=>(l?`<i class="fx" aria-hidden="true"></i>`:'');
+const pile=()=>{const boxes=gifts.filter(g=>!g.o);
+  const newest=boxes.filter(g=>g.date===latest),rest=shuffle(boxes.filter(g=>g.date!==latest));
+  const shown=[...newest,...rest].slice(0,45);
+  let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const rows=[[11,0],[10,12],[9,24],[8,36],[7,48]],slots=[];
+  rows.forEach(([n,b],ri)=>{for(let k=0;k<n;k++){const span=92-ri*9;slots.push({l:4+ri*4.5+k*(span/n)+rnd()*2,b:b+rnd()*3,w:11.5+rnd()*2.5-ri*.7})}});
+  // fill the bottom rows first, centred
+  const order=slots.map((s,i)=>i).sort((a,b)=>slots[a].b-slots[b].b||Math.abs(slots[a].l-48)-Math.abs(slots[b].l-48));
+  $('pile').innerHTML=shown.map((g,i)=>{const s=slots[order[i]];const l=fxOf(g);return `<div class="gbox${g.date===latest?' drop':''}${l?' fx'+l:''}" data-id="${esc(g.id)}" style="left:${s.l.toFixed(1)}%;bottom:${s.b.toFixed(1)}%;width:${s.w.toFixed(1)}%;z-index:${100-Math.round(s.b)};animation-delay:${(i%9)*.08}s">${fxHtml(l,g.n)+boxImgs(g)}</div>`}).join('');
+  $('count').innerHTML=`<span><b>${gifts.length}</b>${esc(T.counter)}</span>`;fit();
+};
+
+$('pile').addEventListener('click',e=>{const b=e.target.closest('.gbox');if(b)openGift(b.dataset.id)});
+
+// ---------- ornaments: each approved thank-you hangs on the tree; slots fill a triangle inside the tree image ----------
+const ornSlots=()=>{const out=[],R=8,tip=6;let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let k=0;k<R;k++){const y=LY.ornTop+(LY.ornBottom-LY.ornTop)*k/(R-1),half=(LY.ornWidth/2)*(y-tip)/(LY.ornBottom-tip),n=Math.max(1,Math.floor(half*2/(LY.ornSize*1.35)));
+    for(let j=0;j<n;j++){const x=50-half+(n===1?half:(2*half)*(j+.5)/n)+(rnd()-.5)*LY.ornSize*.4;out.push({x,y:y+(rnd()-.5)*3,o:rnd()})}}
+  return out.sort((a,b)=>a.o-b.o)};
+// config.responsesOnTree:false (default) — responses live only inside the story they answer, so the tree holds stories only
+const orns=()=>{const slots=ornSlots(),all=[...(C.responsesOnTree?TH:[]).map(t=>({k:'o',id:t.id,date:t.date,from:t.from,v:t})),...gifts.filter(g=>g.o).map(g=>({k:'g',id:g.id,date:g.date,from:g.from,v:asOrn(g),l:fxOf(g),n:g.n}))],
+    list=all.sort((a,b)=>(a.k==='g'?0:1)-(b.k==='g'?0:1)||b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,slots.length);  // stories first, then the newest responses
+  $('orns').innerHTML=list.map((x,i)=>{const s=slots[i],t=x.v;return `<button class="orn t${t.tier||1}${x.k==='g'?' gift':''}${x.l?' fx'+x.l:''}${x.date===(x.k==='g'?latest:thLatest)?' drop':''}" ${x.k==='g'?`data-gid="${esc(x.id)}"`:`data-oid="${esc(x.id)}"`} aria-label="${esc(x.from)}${x.k==='g'?'送的禮物':'的回禮裝飾'}" style="left:${s.x.toFixed(1)}%;top:${s.y.toFixed(1)}%;width:${(LY.ornSize*(t.tier===3?1.25:1)).toFixed(1)}%;animation-delay:${(i%7)*-.5}s">${fxHtml(x.l,x.n)}<img src="${ornImg(t)}" alt=""></button>`}).join('')};
+const openThanks=id=>{const t=TH.find(x=>x.id===id);if(!t)return;closeAll();
+  $('tkImg').src=ornImg(t);
+  $('tkTags').innerHTML=`${t.tier===3?`<span class="tag" style="background:#c8302f">${esc(T.secret)}</span>`:''}`;
+  const tg=byId(t.to);$('tkLine').textContent=tpl(T.thanksLine,{from:t.from,style:ornName(t),gid:t.to||'',gto:tg?tg.to:(t.to||'')});
+  $('tkMsg').textContent=`「${t.msg}」`;
+  const g=byId(t.to);$('tkGo').hidden=!g;$('tkGo').textContent=tpl(T.goGift,{gid:t.to});$('tkGo').onclick=()=>{$('tk').classList.remove('on');openGift(t.to)};
+  $('tk').classList.add('on');log('thanks',t.id)};
+$('orns').addEventListener('click',e=>{const b=e.target.closest('.orn');if(!b)return;if(b.dataset.gid)openGift(b.dataset.gid);else openThanks(b.dataset.oid)});
+
+// ---------- find my gifts (online only: kiosks have no keyboard) ----------
+if(!KIOSK&&T.findMine){$('findBtn').hidden=false;$('findBtn').textContent=T.findMine}
+$('fdTitle').textContent=T.findTitle;
+$('findBtn').addEventListener('click',()=>{closeAll();$('fdOut').innerHTML='';$('fd').classList.add('on');setTimeout(()=>$('fdInput').focus(),50)});
+// codes are matched loosely: spaces, full/half width, case and a trailing 老公公 are ignored; 2+ characters may match part of a code
+const norm=x=>String(x||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase().replace(/老公公$/,'');
+$('fdInput').placeholder=T.findHint||'例如：小雪';
+$('fdForm').addEventListener('submit',e=>{e.preventDefault();const q=norm($('fdInput').value);if(!q)return;
+  const pick=list=>{const ex=list.filter(x=>norm(x.from)===q);return ex.length||q.length<2?ex:list.filter(x=>norm(x.from).includes(q))};
+  const mg=pick(ALL.filter(g=>g.date<=TODAY)),mo=pick(TH),got=mg.reduce((n,g)=>n+(g.n||0),0);
+  const codes=[...new Set([...mg,...mo].map(x=>x.from))];
+  document.querySelectorAll('.hi').forEach(x=>x.classList.remove('hi'));
+  mg.forEach(g=>{const b=document.querySelector(`#pile .gbox[data-id="${g.id}"],.orn[data-gid="${g.id}"]`);if(b)b.classList.add('hi')});
+  mo.forEach(t=>{const b=document.querySelector(`.orn[data-oid="${t.id}"],#pile .gbox[data-id="${t.to}"],.orn[data-gid="${t.to}"]`);if(b)b.classList.add('hi')});
+  {const f=document.querySelector('.hi');if(f&&SCROLL)f.scrollIntoView({behavior:'smooth',block:'center'})}
+  log('find');
+  $('fdOut').innerHTML=!mg.length&&!mo.length?`<p class="thx" style="margin:1rem 0 0">${esc(T.findNone)}</p>`:
+    `${codes.length>1?`<p class="thx" style="margin:.8rem 0 0">找到這些代號：${codes.map(esc).join('、')}</p>`:codes.length?`<p class="thx" style="margin:.8rem 0 0">${esc(codes[0])}</p>`:''}<p class="tkline">${esc(tpl(mg.length&&mo.length?T.findSum:mg.length?T.findSumGift:T.findSumOrn,{g:mg.length,n:got,o:mo.length}))}</p><ul class="found">${mg.map(g=>`<li><button class="fitem" data-g="${esc(g.id)}">${g.o?`<span class="fthumb"><img src="${ornImg(asOrn(g))}" alt=""></span>`:`<span class="fthumb gbox">${boxImgs(g)}</span>`}<span><b>${esc(tpl(T.findGiftItem,{gto:g.to,gid:g.id}))}</b><small>${esc(tpl(T.gotThanks,{n:g.n||0}))}・禮物編號 ${esc(g.id)}</small></span></button></li>`).join('')}${mo.map(t=>{const tg=byId(t.to),th=C.responsesOnTree?`<img src="${ornImg(t)}" alt="">`:tg?(tg.o?`<img src="${ornImg(asOrn(tg))}" alt="">`:''):'';return `<li><button class="fitem" ${!C.responsesOnTree&&tg?`data-g="${esc(tg.id)}"`:`data-o="${esc(t.id)}"`}><span class="fthumb${!C.responsesOnTree&&tg&&!tg.o?' gbox':''}">${!C.responsesOnTree&&tg&&!tg.o?boxImgs(tg):th}</span><span><b>${esc(tpl(T.findOrnItem,{style:ornName(t),gto:tg?tg.to:t.to}))}</b><small>「${esc(t.msg)}」</small></span></button></li>`}).join('')}</ul>`});
+$('fdOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){$('fd').classList.remove('on');openGift(b.dataset.g)}if(b.dataset.o)openThanks(b.dataset.o)});
+
+// ---------- give bar ----------
+const give=()=>{
+  if(KIOSK?!T.giveKiosk:!T.giveWeb){$('give').innerHTML='';return}
+  // how many readers decorated the tree: the backend counts e-mails (stats.people); offline, count distinct codes
+  const ppl=+STATS.people||new Set([...gifts.map(g=>g.from),...TH.map(t=>t.from)]).size,
+    com=ppl?`<div class="community">${esc(tpl(T.community,{p:'\u0000'})).replace('\u0000',`<b>${ppl}</b>`)}</div>`:'';
+  if(!C.formUrl){$('give').innerHTML=com+(T.giveSoon?`<span class="soon">${esc(T.giveSoon)}</span>`:'');return}
+  $('give').innerHTML=com+(window.mileHtml?mileHtml():'')+(KIOSK
+    ?`<div class="qrmini"><div class="qr">${qrSvg(C.formUrl)}</div><span>${esc(T.giveKiosk)}</span></div>`
+    :`<a href="go.html?to=give" target="_blank" rel="noopener">${esc(T.giveWeb)}</a>`)+((KIOSK?T.giveNoteKiosk:T.giveNote)?`<p class="givenote">${esc(KIOSK?T.giveNoteKiosk:T.giveNote)}</p>`:'');
+};
+
+
+
+// ---------- phones: open the tree full screen at about double size so small gifts are easy to tap ----------
+if(SCROLL){const sc=$('scene'),home=sc.parentNode,next=sc.nextSibling;
+  const zin=()=>{if(ZOOM)return;ZOOM=true;document.documentElement.classList.add('zooming');
+    const z=document.createElement('div');z.id='zoomer';document.body.appendChild(z);
+    const wrap=document.createElement('div');wrap.style.cssText=`width:${Math.round(innerWidth*(+C.zoomScale||2))}px;padding:3rem 0 6rem`;z.appendChild(wrap);wrap.appendChild(sc);
+    sc.style.width='100%';$('zoomBtn').hidden=true;fit();
+    const bar=document.createElement('div');bar.id='zoomBar';bar.innerHTML=`<span>${esc(T.zoomHint||'用手指上下左右滑動，點禮物或吊飾')}</span><button type="button">${esc(T.zoomClose||'縮小')}</button>`;document.body.appendChild(bar);
+    bar.querySelector('button').addEventListener('click',zout);
+    requestAnimationFrame(()=>{z.scrollLeft=(z.scrollWidth-z.clientWidth)/2;z.scrollTop=Math.max(0,(z.scrollHeight-z.clientHeight)*.45)});
+    log('zoom')};
+  const zout=()=>{if(!ZOOM)return;ZOOM=false;document.documentElement.classList.remove('zooming');
+    home.insertBefore(sc,next);sc.style.width='';$('zoomer').remove();$('zoomBar').remove();$('zoomBtn').hidden=false;fit();
+    sc.scrollIntoView({block:'center'})};
+  $('zoomBtn').addEventListener('click',zin);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&ZOOM&&!document.querySelector('.ov.on'))zout()})}
+
+
+// ---------- friends who join the tree: every milestone of interactions (shares + responses) brings one more creature ----------
+{const CR=(C.creatures||[]).map((c,i)=>Object.assign({at:(C.creatureAt||[10,25,45,70,100,135,175,220])[i]},c)).filter(c=>c.at!=null);
+ if(CR.length){
+  const total=+STATS.interactions||gifts.length+TH.filter(t=>!t.date||t.date<=TODAY).length;
+  const got=CR.filter(c=>total>=c.at),next=CR.find(c=>total<c.at),shown=got.filter(c=>c.img);
+  // each creature's place comes from config: x = from the tree's centre in tree widths (negative = left);
+  // on:'ground' (y = share of the gift pile's height) or 'tree' (y = share of the tree's height);
+  // size = width in tree widths, or h = height as a share of the tree's height; layer:'back' stands behind the tree;
+  // move:'fly' glides across the whole scene in an X
+  const DEF=[{x:-.5,y:.12,size:.26,on:'ground'},{move:'fly',size:.34},{x:.14,y:.82,h:.24,on:'tree'},{x:.58,y:0,h:.75,on:'ground',layer:'back'},{x:-.51,y:0,h:.9,on:'ground',layer:'back'}];
+  const P=shown.map(c=>Object.assign({},DEF[CR.indexOf(c)]||DEF[0],c));
+  const mk=(c,i)=>`<img class="critter m-${esc(c.move||'breathe')}${c.flip?' flip':''}" data-n="${i}" src="${esc(c.img)}" alt="${esc(c.name||'')}" style="animation-delay:${(i*.7).toFixed(1)}s;z-index:${2+i}">`;
+  $('crittersBack').innerHTML=P.map((c,i)=>c.layer==='back'?mk(c,i):'').join('');
+  $('critters').innerHTML=P.map((c,i)=>c.layer!=='back'?mk(c,i):'').join('');
+  document.querySelectorAll('.critter').forEach(im=>im.addEventListener('load',()=>window.placeCritters&&placeCritters(),{once:true}));
+  let flyers=[];
+  window.placeCritters=()=>{if(!GEO)return;const {W,tw,th}=GEO;
+    document.querySelectorAll('.critter').forEach(el=>{const c=P[+el.dataset.n],ar=el.naturalWidth?el.naturalWidth/el.naturalHeight:.7;
+      // on narrow phones the creatures shrink a little (config.creaturePhoneScale) so each one fits on screen whole
+      const ps=!ZOOM&&W<560?(+C.creaturePhoneScale||.78):1,w=(c.h?th*c.h*ar:tw*(c.size||.26))*(+c.scale||1)*ps;el.style.width=w+'px';
+      if(c.move==='fly'){el.style.left='0px';el.style.bottom='0px';if(!flyers.includes(el)){flyers.push(el);fly(el,w)}else el._w=w;return}
+      // up to 30% may run off the screen edge on narrow phones
+      let x=W/2+tw*(c.x||0);const m=w*.5+2,lim=v=>Math.max(m,Math.min(W-m,v));x=lim(x);  // always keep the whole creature inside the scene
+      el.style.bottom=(c.on==='tree'?GEO.tb+GEO.th*(c.y||0):GEO.lift+GEO.ph*(c.y||0))+'px';el.style.left=(x-w/2)+'px';
+      if(c.layer==='back'||c.avoid===false||c.on==='tree')return;
+      // front creatures on the ground step outwards until no ornament covers their head
+      const dir=(c.x||0)<0?-1:1,orns=[...document.querySelectorAll('#orns .orn img')].map(o=>o.getBoundingClientRect());
+      for(let k=0;k<12;k++){const r=el.getBoundingClientRect(),head={l:r.left+r.width*.15,r:r.right-r.width*.15,t:r.top,b:r.top+r.height*.6};
+        if(!orns.some(o=>o.right>head.l&&o.left<head.r&&o.bottom>head.t&&o.top<head.b))break;
+        const nx=lim(x+dir*w*.12);if(nx===x)break;x=nx;el.style.left=(x-w/2)+'px'}})};
+  // the flying squirrel: top-right → bottom-left, then top-left → bottom-right, crossing in an X, with a rest between
+  const RMf=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fly(el,w){el._w=w;let leg=0;
+    const go=()=>{if(!GEO||document.hidden||document.documentElement.classList.contains('pinched')){setTimeout(go,1500);return}
+      const W=GEO.W,H=$('scene').clientHeight,w=el._w,h=w*(el.naturalHeight/el.naturalWidth||.75),rtl=leg%2===0,
+        wd=matchMedia('(min-width:820px) and (min-aspect-ratio:5/4)').matches,x0=rtl?(wd?W-w:W+w*.2):(wd?0:-w*1.2),x1=rtl?(wd?0:-w*1.2):(wd?W-w:W+w*.2),y0=H*.05,y1=H*.62,sx=rtl?1:-1;
+      // bottom-anchored element: translate from its resting corner (left:0, bottom:0)
+      const T=(x,y,r)=>`translate(${x}px,${-(H-y-h)}px) scaleX(${sx}) rotate(${r}deg)`;
+      el.style.opacity='1';
+      el.animate([{transform:T(x0,y0,-8),opacity:wd?0:1},{opacity:1,offset:.12},{transform:T((x0+x1)/2,(y0+y1)/2-H*.05,4),offset:.5},{opacity:1,offset:.88},{transform:T(x1,y1,-4),opacity:wd?0:1}],{duration:6500,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{leg++;setTimeout(go,2500)}};
+    if(RMf){el.style.display='none';return}
+    el.style.opacity='0';setTimeout(go,1200)}
+  placeCritters();
+  // milestone strip: unlocked friends in colour, the rest as silhouettes (or "?" until their picture arrives)
+  const pct=next?Math.round((total-(got.length?got[got.length-1].at:0))/(next.at-(got.length?got[got.length-1].at:0))*100):100;
+  const ic=c=>{const on=total>=c.at;return c.img?`<span class="mi${on?' on':''}" title="${on?esc(c.name||''):'？'}"><img src="${esc(c.img)}" alt="${on?esc(c.name||''):'還沒出現的朋友'}"></span>`:`<span class="mi q${on?' on':''}">?</span>`};
+  window.mileHtml=()=>`<div class="mile"><div class="mrow">${CR.map(ic).join('')}</div>${next?`<div class="mbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(4,pct)}%"></i></div><p>${esc(tpl(T.mileNext||'再 {n} 次分享或回應，下一位朋友就會來到耶誕樹！',{n:next.at-total}))}</p>`:`<p>${esc(T.mileDone||'所有耶誕朋友都來到耶誕樹了！')}</p>`}</div>`;
+  // a friend arrived since this browser's last visit: say hello once
+  if(!KIOSK){const k='xmasbb_critters',prev=store.get(k,null);store.set(k,got.length);
+    if(prev!=null&&got.length>prev&&shown.length){const c=got[got.length-1];if(c.img){const t=document.createElement('div');t.className='hello';t.innerHTML=`<img src="${esc(c.img)}" alt=""><span>${esc(tpl(T.mileHello||'{name} 來到耶誕樹了！',{name:c.name||'新朋友'}))}</span>`;document.body.appendChild(t);setTimeout(()=>t.classList.add('out'),4200);setTimeout(()=>t.remove(),5000)}}}
+ }}
+
+// ---------- a random gift (box or tree ornament) wiggles and shows who it is for; tapping the bubble opens it ----------
+{const RMb=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(C.bubbles!==false&&!RMb){let live=[];
+  const say=()=>{if(document.hidden||$('ov').classList.contains('on')||document.documentElement.classList.contains('pinched'))return;
+    const els=[...document.querySelectorAll('#pile .gbox[data-id],.orn[data-gid]')].filter(el=>{const r=el.getBoundingClientRect();return r.bottom>40&&r.top<innerHeight-40&&r.width>0});
+    if(!els.length)return;const el=els[Math.floor(Math.random()*els.length)],id=el.dataset.id||el.dataset.gid,g=byId(id);if(!g||!g.to)return;
+    el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig');setTimeout(()=>el.classList.remove('wig'),1000);
+    const sc=$('scene').getBoundingClientRect(),r=el.getBoundingClientRect(),b=document.createElement('button');
+    b.className='bubble';b.type='button';b.innerHTML=esc(tpl(T.bubble||'送給{to}的你',{to:'\u0000'})).replace('\u0000',`<b>${esc(String(g.to).slice(0,12))}</b>`);
+    let x=r.left+r.width/2-sc.left;x=Math.max(70,Math.min(sc.width-70,x));
+    b.style.top=(r.top-sc.top-4)+'px';b.style.visibility='hidden';b.addEventListener('click',()=>openGift(id));
+    $('scene').appendChild(b);const bw=b.offsetWidth/2+6;x=Math.max(bw-(sc.left-4),Math.min(sc.width+(innerWidth-sc.right-4)-bw,x));b.style.left=x+'px';
+    // skip if it would sit on top of a bubble that is still showing
+    const y=r.top-sc.top-4,h=b.offsetHeight+10;b._box=[x-bw,x+bw,y-h,y];
+    if(live.some(o=>o._box&&!(o._box[1]<b._box[0]||o._box[0]>b._box[1]||o._box[3]<b._box[2]||o._box[2]>b._box[3]))){b.remove();return}
+    b.style.visibility='';live.push(b);
+    if(live.length>2){const o=live.shift();o.classList.add('out');setTimeout(()=>o.remove(),400)}
+    setTimeout(()=>{b.classList.add('out');setTimeout(()=>{b.remove();live=live.filter(x=>x!==b)},400)},3200)};
+  setTimeout(say,1500);setInterval(say,+C.bubbleEvery*1000||2600)}}
+
+// ---------- now and then a shooting star, sometimes Santa, crosses the sky behind the tree ----------
+{const RMs=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(C.skyShow!==false&&!RMs){const sky=$('sky');
+  const fly=()=>{if(document.hidden||document.documentElement.classList.contains('pinched'))return;const W=innerWidth,H=innerHeight;
+    if(Math.random()<(C.santaChance??.25)){const im=document.createElement('img');im.className='santa';im.src=C.santaImage||'images/santa.svg';im.alt='';
+      const y=H*(.08+Math.random()*.25),ltr=Math.random()<.5,w=Math.min(176,W*.34);
+      im.style.top=y+'px';if(!ltr)im.style.transform='scaleX(-1)';sky.appendChild(im);
+      im.animate([{transform:`translate(${ltr?-w-20:W+20}px,0) ${ltr?'':'scaleX(-1)'}`,opacity:0},{opacity:.9,offset:.1},{opacity:.9,offset:.9},{transform:`translate(${ltr?W+20:-w-20}px,${-H*.06}px) ${ltr?'':'scaleX(-1)'}`,opacity:0}],{duration:9000,easing:'linear'}).onfinish=()=>im.remove()}
+    else{const n=Math.random()<.3?2:1;for(let k=0;k<n;k++){const st=document.createElement('i');st.className='shoot';sky.appendChild(st);
+      const x0=W*(.25+Math.random()*.75),y0=H*(Math.random()*.3),len=W*.35+Math.random()*W*.25,ang=150+Math.random()*20,rad=ang*Math.PI/180;
+      st.style.left=x0+'px';st.style.top=y0+'px';st.style.transform=`rotate(${ang}deg)`;
+      st.animate([{transform:`translate(0,0) rotate(${ang}deg) scaleX(.2)`,opacity:0},{opacity:1,offset:.15},{transform:`translate(${Math.cos(rad)*len}px,${Math.sin(rad)*len}px) rotate(${ang}deg) scaleX(1)`,opacity:0}],{duration:1300+Math.random()*500,delay:k*450,easing:'ease-out'}).onfinish=()=>st.remove()}}};
+  const loop=()=>{fly();setTimeout(loop,(C.skyEvery||9)*1000*(.6+Math.random()*.8))};setTimeout(loop,2500)}}
+
+// ---------- gift modal ----------
+// online the thank-you button goes through our own go.html page (shows where it leads, then opens the Google form);
+// the kiosk QR code opens the form directly on the reader's phone
+const relayUrl=g=>!C.formUrl?'':KIOSK?relayDirect(g):'go.html?g='+encodeURIComponent(g.id)+'&to=thanks';
+const relayDirect=g=>{if(!C.formUrl)return '';if(!C.formRelayEntry)return C.formUrl;const u=String(C.formPrefillUrl||C.formUrl);return u+(u.includes('?')?'&':'?')+'usp=pp_url&'+encodeURIComponent(C.formRelayEntry)+'='+encodeURIComponent(g.id)};
+let cur=null,seen=new Set();
+
+// ---------- sounds: soft chimes made in the browser (no audio files needed); config.sound {on, volume}; files can replace them ----------
+const SND=Object.assign({on:true,volume:.45,tap:'',open:''},C.sound||{});
+let actx=null,muted=(()=>{try{return localStorage.getItem('xmasbb_mute')==='1'}catch(e){return false}})();
+const ac=()=>{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;actx=new A()}if(actx.state==='suspended')actx.resume();return actx};
+const bell=(t,f,d,v)=>{const a=ac();if(!a)return;const o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain();
+  o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.76;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*SND.volume,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  const g2=a.createGain();g2.gain.value=.25;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(a.destination);o.start(t);o2.start(t);o.stop(t+d);o2.stop(t+d)};
+const rustle=(t,d)=>{const a=ac();if(!a)return;const n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);
+  for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);n.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;f.Q.value=.8;
+  const g=a.createGain();g.gain.value=.22*SND.volume;n.connect(f);f.connect(g);g.connect(a.destination);n.start(t)};
+const fileSnd=u=>{try{const au=new Audio(u);au.volume=Math.min(1,SND.volume*1.6);au.play().catch(()=>{});return true}catch(e){return false}};
+const sfx=k=>{if(!SND.on||muted||RM)return;if(SND[k]&&fileSnd(SND[k]))return;const a=ac();if(!a)return;const t=a.currentTime+.02;
+  if(k==='tap'){bell(t,1318.5,.6,.35);bell(t+.08,1975.5,.7,.22)}                       // a soft two-note "ding"
+  if(k==='open'){rustle(t,.35);[1046.5,1318.5,1568,2093,2637].forEach((f,i)=>bell(t+.38+i*.075,f,1.1,.3))}};   // paper rustle, then a sparkle arpeggio
+const sndIcon=()=>{const b=$('sndBtn');if(!b)return;b.hidden=!SND.on;b.textContent=muted?'🔇':'🔊';b.title=muted?'開啟音效':'關閉音效'};sndIcon();
+$('sndBtn').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('xmasbb_mute',muted?'1':'0')}catch(e){}sndIcon();if(!muted)sfx('tap')});
+
+// ---------- background music: a calm original piece (written for this page, so no copyright issues), played by the browser itself ----------
+// soft piano-like arpeggios over a warm pad; browsers only allow sound after the reader touches the page, so it starts on the first tap;
+// the 🎵 button turns it on/off (remembered)
+{const MU=Object.assign({on:true,kiosk:false,volume:.16},C.music||{});
+ const allowed=MU.on&&(!KIOSK||MU.kiosk);let mOff=(()=>{try{return localStorage.getItem('xmasbb_music')==='0'}catch(e){return false}})(),playing=false,timer=null,bus=null;
+ if(allowed){
+  const btn=document.createElement('button');btn.id='musicBtn';btn.type='button';document.body.appendChild(btn);
+  const icon=()=>{btn.textContent=playing?'🎵':'🔈';btn.title=playing?'關閉背景音樂':'播放背景音樂';btn.setAttribute('aria-label',btn.title);btn.classList.toggle('off',!playing)};
+  const hz=m=>440*Math.pow(2,(m-69)/12),BAR=3.2;   // slow: about 56 bpm in 4/4
+  // chords (midi) — Cmaj7, Am7, Fmaj7, G6, Em7, Am7, Dm7, Gsus — and a gentle melody line, one or two notes per bar
+  const CH=[[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,59,64],[40,47,55,62],[45,52,60,67],[38,45,53,60],[43,50,55,62]];
+  const MEL=[[[76,0],[74,2]],[[72,0]],[[69,0],[72,2.5]],[[71,0],[74,2]],[[71,0],[67,2]],[[72,0],[76,2.5]],[[74,0],[72,2]],[[71,0],[74,3]]];
+  const key=(t,f,d,v)=>{const a=ac(),o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),g2=a.createGain(),lp=a.createBiquadFilter();
+    o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.12;lp.type='lowpass';lp.frequency.value=2600;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(lp);lp.connect(bus);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)};
+  const pad=(t,ms,d)=>{const a=ac(),g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+1.2);g.gain.setValueAtTime(.06,t+d-1);g.gain.linearRampToValueAtTime(0,t+d+.3);g.connect(lp);lp.connect(bus);
+    ms.forEach(m=>[-4,4].forEach(dt=>{const o=a.createOscillator();o.type='triangle';o.frequency.value=hz(m);o.detune.value=dt;o.connect(g);o.start(t);o.stop(t+d+.4)}))};
+  let round=0;
+  const loop=()=>{if(!playing)return;const a=ac();if(!a)return;const t0=a.currentTime+.15;
+    CH.forEach((ch,i)=>{const t=t0+i*BAR;pad(t,ch.slice(1),BAR);key(t,hz(ch[0]),BAR*.95,.22);
+      // arpeggio up and back down, eight notes per bar
+      const arp=[ch[1],ch[2],ch[3],ch[2]+12,ch[3],ch[2],ch[1],ch[2]];arp.forEach((m,k)=>key(t+k*BAR/8,hz(m+12),1.6,.075));
+      // melody on the second time round only, so the piece breathes
+      if(round%2)MEL[i].forEach(([m,b])=>key(t+b*BAR/4,hz(m+12),2.4,.16))});
+    round++;timer=setTimeout(loop,(CH.length*BAR)*1000)};
+  const start=()=>{const a=ac();if(!a||playing)return;if(!bus){bus=a.createGain();bus.connect(a.destination)}
+    bus.gain.cancelScheduledValues(a.currentTime);bus.gain.setValueAtTime(0,a.currentTime);bus.gain.linearRampToValueAtTime(MU.volume,a.currentTime+2);playing=true;icon();loop()};
+  const stop=()=>{playing=false;clearTimeout(timer);if(bus&&actx){bus.gain.cancelScheduledValues(actx.currentTime);bus.gain.setValueAtTime(bus.gain.value,actx.currentTime);bus.gain.linearRampToValueAtTime(0,actx.currentTime+.6)}icon()};
+  btn.addEventListener('click',e=>{e.stopPropagation();mOff=playing;try{localStorage.setItem('xmasbb_music',playing?'0':'1')}catch(x){}playing?stop():start()});
+  const first=()=>{if(!mOff&&!playing)start()};['pointerdown','keydown'].forEach(ev=>addEventListener(ev,first,{once:true,capture:true}));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();btn.dataset.resume='1'}else if(!document.hidden&&btn.dataset.resume){delete btn.dataset.resume;start()}});
+  icon()}}
+const openGift=id=>{
+  const g=byId(id);if(!g)return;cur=g;seen.add(g.id);const n=boxKey(g);
+  $('mGift').className='gbox wob';$('mWrap').classList.remove('on');$('mBody').src=`images/gift-${n}.png`;if(C.giftLids){$('mLid').hidden=false;$('mLid').src=`images/lid-${n}.png`}else{$('mLid').hidden=true;$('mLid').removeAttribute('src')}hasOpen=false;$('mOpn').hidden=true;$('mOpn').onload=()=>{hasOpen=true};$('mOpn').onerror=()=>{hasOpen=false};$('mOpn').src=`images/open-${n}.png`;
+  // a gift hung as an ornament shows that ornament (no box, no lid) in its card
+  if(g.o){$('mGift').classList.add('ornmode');$('mBody').src=ornImg(asOrn(g));$('mLid').hidden=true;$('mLid').removeAttribute('src');$('mOpn').onload=null;$('mOpn').removeAttribute('src');hasOpen=false}
+  else $('mGift').classList.remove('ornmode');
+  $('mTags').innerHTML='';$('mTags').hidden=true;
+  const bare=t=>String(t||'').trim().replace(/^[「『"“'‘]+|[」』"”'’]+$/g,'').trim();
+  $('mTo').innerHTML=`送給<span class="wavy">${esc(bare(g.to))}的你</span>：`;$('mMsg').textContent=`「${bare(g.msg)}」`;$('mMeta').textContent=`來自 ${g.from}`+(g.n?`・${tpl(T.gotThanks,{n:g.n})}`:'');
+  // every response to this story, newest first, each with the ornament its writer hung
+  {const R=thFor(g.id).slice().sort((a,b)=>b.date.localeCompare(a.date));
+   $('mThx').innerHTML=R.length?`<h4>${esc(tpl(T.respTitle||'讀者的回應（{n}）',{n:R.length}))}</h4><ul>${R.map(t=>`<li><img src="${ornImg(t)}" alt=""><div><q>${esc(t.msg)}</q><small>— ${esc(t.from)}</small></div></li>`).join('')}</ul>`:'';
+   $('mThx').hidden=!R.length}
+  $('mOpen').hidden=false;$('mNext').hidden=gifts.length<2;$('mReveal').classList.remove('on');
+  $('mTitle').textContent='《'+g.t+'》';$('mAuthor').textContent=g.a||'';$('mAuthor').hidden=!g.a;
+  const L=borrowLink(g),dest=hostOf(L.direct),via=hostOf(L.href),pn=esc(C.platformName||'電子書服務平台');
+  // after unwrapping: borrow and thank-you side by side (kiosk: two QR codes, the thank-you one carries this gift's id)
+  const rU=relayUrl(g);
+  const thing=g.o?'吊飾':'禮物',goTo=`將前往：${pn}（${esc(dest)}）`;
+  const borrowK=L.href?`<div class="qrcard"><div class="qr">${qrSvg(L.href)}</div><b>${esc(T.borrowKiosk)}</b><div class="dest">${goTo}</div></div>`:`<div class="qrcard"><div class="empty">這本書的借閱連結尚未設定</div></div>`;
+  const relayK=rU?`<div class="qrcard"><div class="qr">${qrSvg(rU)}</div><b>${esc(T.relayKiosk)}</b><div class="dest">${esc(tpl(T.relayNote,{thing}))}</div></div>`:`<div class="qrcard"><div class="empty">${esc(T.relaySoon)}</div></div>`;
+  $('mAct').innerHTML=KIOSK?`<div class="qrpair">${borrowK}${relayK}</div>`
+    :`<div class="row pair">${L.href?`<a class="btn two" href="${esc(L.href)}" target="_blank" rel="noopener"><span>${esc(T.borrowWeb)}</span><small>${goTo}</small></a>`:''}${rU?`<a class="btn relay two" href="${esc(rU)}" target="_blank" rel="noopener"><span>${esc(T.relay)}</span><small>${esc(tpl(T.relayNote,{thing}))}</small></a>`:`<button class="btn relay two" type="button" data-soon><span>${esc(T.relay)}</span><small>${esc(T.relaySoon)}</small></button>`}</div>${L.href?'':'<div class="dest" id="mSoon" style="margin-top:.6rem">這本書的借閱連結尚未設定</div>'}`;
+  $('ov').classList.add('on');$('mOpen').focus();log('view',g.id);sfx('tap');
+};
+$('mAct').addEventListener('click',e=>{if(e.target.closest('a.btn')&&cur)ss.set('xmasbb_last',cur.id)});
+$('mNext').addEventListener('click',()=>{let pool=gifts.filter(g=>!seen.has(g.id));if(!pool.length){seen=new Set(cur?[cur.id]:[]);pool=gifts.filter(g=>!seen.has(g.id))}if(!pool.length)return;log('another');openGift(pool[Math.floor(Math.random()*pool.length)].id)});
+// ---------- unwrap: shake, lid pops, light burst, confetti ----------
+const FX=C.effects||{},NC=Math.max(0,+FX.confettiCount||0),NI=Math.max(1,+FX.confettiImages||5);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const confetti=()=>{
+  if(RM||!NC)return;const r=$('mGift').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.35,unit=parseFloat(getComputedStyle(document.documentElement).fontSize);
+  for(let i=0;i<NC;i++){
+    const im=document.createElement('img');im.src=`images/confetti-${i%NI+1}.png`;im.alt='';
+    const w=unit*(1+Math.random()*1.4);im.style.width=w+'px';im.style.marginLeft=(-w/2)+'px';im.style.marginTop=(-w/2)+'px';
+    $('fx').appendChild(im);
+    const a=(-90+(Math.random()*2-1)*75)*Math.PI/180,v=innerHeight*(.18+Math.random()*.26),dx=Math.cos(a)*v,dy=Math.sin(a)*v,fall=innerHeight*(.35+Math.random()*.4),rot=(Math.random()*2-1)*720;
+    im.animate([
+      {transform:`translate(${cx}px,${cy}px) rotate(0deg) scale(.4)`,opacity:1},
+      {transform:`translate(${cx+dx}px,${cy+dy}px) rotate(${rot*.4}deg) scale(1)`,opacity:1,offset:.32},
+      {transform:`translate(${cx+dx*1.35}px,${cy+dy+fall}px) rotate(${rot}deg) scale(1)`,opacity:0}
+    ],{duration:1800+Math.random()*1200,easing:'cubic-bezier(.15,.7,.35,1)',delay:Math.random()*120}).onfinish=()=>im.remove();
+  }
+};
+$('mOpen').addEventListener('click',()=>{if(!cur)return;$('mOpen').hidden=true;$('mNext').hidden=true;log('open',cur.id,cur.t);sfx('open');
+  $('mGift').className='gbox shake'+(cur.o?' ornmode':'');
+  setTimeout(()=>{if(cur&&cur.o){$('mGift').className='gbox ornmode opened'}else if(hasOpen){$('mOpn').hidden=false;$('mLid').hidden=true;$('mGift').className='gbox swap'}else $('mGift').className='gbox opened';$('mWrap').classList.add('on');confetti()},RM?0:500);
+  setTimeout(()=>$('mReveal').classList.add('on'),RM?0:950)});
+const closeAll=()=>{['ov','tk','fd'].forEach(x=>$(x).classList.remove('on'));cur=null};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){closeAll();return}if(['ov','tk','fd'].includes(e.target.id))closeAll()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();$('adm').classList.remove('on')}});
+
+// ---------- opening ----------
+const op=C.opening||{};
+const pick=gifts.length?gifts[Math.floor(Math.random()*gifts.length)]:null;
+$('oL1').textContent=op.line1||'';$('oL2').textContent=pick?(op.line2||''):'';
+$('oTeaser').textContent=pick?`「${pick.to}」的你`:'';$('oCta').textContent=op.cta||'點一下';
+$('oGift').innerHTML=boxImgs(pick||{id:''});
+// mailbox: positions come from config so the librarian's own artwork can be lined up
+const MB=Object.assign({giftLeft:34,giftBottom:53.5,giftWidth:31},C.mailbox||{});
+const applyMB=()=>{const M=MB,mb=$('mbox').style;mb.setProperty('--gl',M.giftLeft+'%');mb.setProperty('--gb',M.giftBottom+'%');mb.setProperty('--gw',M.giftWidth+'%');mb.setProperty('--hinge',M.doorHinge);mb.setProperty('--fpivot',M.flagPivot)};
+{const bi=$('mbox').querySelector('img'),setR=()=>{if(bi.naturalWidth)$('mbox').style.setProperty('--mbr',bi.naturalWidth/bi.naturalHeight)};bi.complete?setR():bi.addEventListener('load',setR)}
+{const M=MB,mb=$('mbox').style;
+ mb.setProperty('--gl',M.giftLeft+'%');mb.setProperty('--gb',M.giftBottom+'%');mb.setProperty('--gw',M.giftWidth+'%');mb.setProperty('--hinge',M.doorHinge);mb.setProperty('--fpivot',M.flagPivot)}
+let opened=false;
+// tap: the door swings down, the gift glows inside, then rises out and becomes the gift card
+const enter=show=>{if(opened)return;opened=true;log('start');ss.set('xmasbb_seen','1');
+  const RMo=matchMedia('(prefers-reduced-motion: reduce)').matches,t=(show&&!RMo)?1:0;
+  $('mbox').classList.add('open');
+  setTimeout(()=>$('mbox').classList.add('out'),1000*t);
+  setTimeout(()=>{$('opening').classList.add('out');if(show&&pick)setTimeout(()=>openGift(pick.id),RMo?0:350)},1700*t)};
+if(!KIOSK)$('skip').hidden=false;
+$('skip').addEventListener('click',e=>{e.stopPropagation();enter(false)});
+$('opening').addEventListener('click',()=>enter(true));
+$('opening').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')enter(true)});
+
+// ---------- kiosk idle: reload brings back the opening and re-reads gifts.js ----------
+if(KIOSK){
+  let last=Date.now();const bump=()=>last=Date.now();
+  ['pointerdown','touchstart','keydown','wheel'].forEach(t=>addEventListener(t,bump,{passive:true,capture:true}));
+  setInterval(()=>{if(opened&&!$('adm').classList.contains('on')&&Date.now()-last>(+C.idleSeconds||60)*1000)location.reload()},2000);
+}
+
+// ---------- admin ----------
+let taps=[];
+$('logo').addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<4000);taps.push(t);if(taps.length>=5){taps=[];pinPad()}});
+let pin='',clearArm=0;
+const pinPad=()=>{pin='';drawPad();$('adm').classList.add('on')};
+const drawPad=msg=>{$('admBody').innerHTML=`<button class="x" data-a="close" aria-label="關閉">×</button><h3>管理員</h3><p>請輸入密碼</p><div class="dots">${'●'.repeat(pin.length)||'&nbsp;'}</div>${msg?`<p class="warn" style="text-align:center">${msg}</p>`:''}<div class="pad">${[1,2,3,4,5,6,7,8,9,'清除',0,'確定'].map(k=>`<button class="key" data-k="${k}" style="${isNaN(k)?'font-size:1rem':''}">${k}</button>`).join('')}</div>`};
+const csvCell=v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;
+const panel=()=>{
+  const L=store.get('xmasbb_log',[]),acts=['start','view','another','open','thanks'],names={start:'開場被點開',view:'禮物被查看',another:'按了換一份',open:'禮物被拆開',thanks:'回禮裝飾被查看'},cnt={},td={},per={},today=ymd(new Date());
+  L.forEach(r=>{cnt[r[2]]=(cnt[r[2]]||0)+1;if(r[1].startsWith(today))td[r[2]]=(td[r[2]]||0)+1;if(r[2]==='open')per[r[3]]=(per[r[3]]||0)+1});
+  const top=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  $('admBody').innerHTML=`<button class="x" data-a="close" aria-label="關閉">×</button><h3>管理員：${KIOSK?'機台 '+esc(MACHINE):'線上版'}</h3>
+  ${KIOSK?'':'<p>線上版不在本機記錄點擊，請到 GoatCounter 查看。</p>'}
+  ${logOK?'':'<p class="warn">紀錄寫入失敗，請盡快匯出並檢查瀏覽器設定。</p>'}
+  <table><tr><th></th><th class="n">今天</th><th class="n">累計</th></tr>${acts.map(a=>`<tr><td>${names[a]}</td><td class="n">${td[a]||0}</td><td class="n">${cnt[a]||0}</td></tr>`).join('')}</table>
+  <p style="margin:.4rem 0">共 ${L.length} 筆紀錄${L.length?`，${esc(L[0][1])} 到 ${esc(L[L.length-1][1])}`:''}</p>
+  ${top.length?`<table><tr><th>最常被拆開</th><th class="n">次</th></tr>${top.map(([id,n])=>{const g=byId(id);return `<tr><td>${esc(id)} ${g?esc(g.t):''}</td><td class="n">${n}</td></tr>`}).join('')}</table>`:''}
+  <p style="font-size:.85rem;color:#5b6b63">禮物資料：${ALL.length} 份（${window.DATA_SRC==='live'?'<b style="color:#1f5a3e">後台即時資料</b>':'本機檔案 '+esc(window.GIFTS_UPDATED||'')}），今天顯示 ${gifts.length} 份。${C.previewDate?'<span class="warn">預覽模式開啟中（'+esc(C.previewDate)+'）</span>':''}</p>
+  <div class="row" style="justify-content:flex-start;margin-top:.8rem"><button class="btn" data-a="export">匯出紀錄 CSV</button><button class="btn ghost" data-a="tune">版面調整</button><button class="btn ghost" data-a="clear">${clearArm>Date.now()?'再按一次確認清除':'清除紀錄'}</button></div>`;
+};
+$('adm').addEventListener('click',e=>{
+  const k=e.target.closest('[data-k]'),a=e.target.closest('[data-a]');
+  if(k){const v=k.dataset.k;if(v==='清除')pin='';else if(v==='確定'){if(pin===String(C.adminPin||'1225')){panel();return}pin='';drawPad('密碼錯誤');return}else if(pin.length<8)pin+=v;drawPad();return}
+  if(!a)return;
+  if(a.dataset.a==='close'){$('adm').classList.remove('on');return}
+  if(a.dataset.a==='tune'){$('adm').classList.remove('on');openTune();return}
+  if(a.dataset.a==='export'){
+    const L=store.get('xmasbb_log',[]);const rows=[['event_id','machine','time','action','gift_id','gift_title'].join(',')];
+    L.forEach(r=>{const g=byId(r[3]);rows.push([r[0],MACHINE,r[1],r[2],r[3],g?g.t:''].map(csvCell).join(','))});
+    const blob=new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    const d=new Date(),el=document.createElement('a');el.href=URL.createObjectURL(blob);
+    el.download=`xmasbb_${MACHINE||'web'}_${ymd(d).replace(/-/g,'')}_${pad(d.getHours())}${pad(d.getMinutes())}.csv`;
+    document.body.appendChild(el);el.click();el.remove();a.textContent='已匯出到「下載」資料夾';return}
+  if(a.dataset.a==='clear'){if(clearArm>Date.now()){store.set('xmasbb_log',[]);clearArm=0}else clearArm=Date.now()+5000;panel()}
+});
+if(qs.get('admin'))pinPad();
+
+// ---------- layout tuning: sliders that move the real images live, then export config.js ----------
+const TUNE=[['主畫面'],['treeScale','樹的大小',40,140,1,'%',LY],['treeLift','樹的高低（負數＝往下貼近禮物）',-40,40,1,'',LY],['treeSink','樹底藏到禮物後面（樹高 %）',0,35,1,'',LY],['starTop','星星高低（越大越往下）',-15,30,.5,'',C],['starLeft','星星左右（越小越往左）',30,70,.5,'',C],['pileScale','禮物堆大小',50,150,1,'%',LY],['bannerScale','緞帶大小',50,140,1,'%',LY],['titleScale','標題圖大小',40,160,1,'%',LY],['garlandScale','松枝大小',30,170,1,'%',LY],['ornSize','樹上裝飾大小（樹寬 %）',4,16,.5,'',LY],['ornTop','裝飾區上緣（樹高 %）',5,50,1,'',LY],['ornBottom','裝飾區下緣（樹高 %）',50,98,1,'',LY],['ornWidth','裝飾區最寬（樹寬 %）',40,100,1,'',LY],
+  ['開場信箱'],['giftLeft','禮物左右位置',0,80,.2,'',MB],['giftBottom','禮物上下位置',0,80,.2,'',MB],['giftWidth','禮物大小',5,80,.2,'',MB]];
+const hingeY=()=>parseFloat(String(MB.doorHinge).split(/\s+/)[1])||64.5;
+let tuneMB=false;
+const openTune=()=>{let el=$('tune');if(!el){el=document.createElement('div');el.id='tune';el.className='tune';document.body.appendChild(el)}
+  el.innerHTML=`<button class="x" data-t="close" aria-label="關閉">×</button><button class="fold" data-t="fold">收起</button><h3>版面調整</h3><p class="note">拖動滑桿，畫面會即時改變。調好後按「下載 config.js」，覆蓋到活動資料夾（觸控機與 GitHub 都要換）。</p>`+
+  TUNE.map(t=>t.length===1?`<h4>${t[0]}</h4>`+(t[0]==='開場信箱'?`<button class="btn ghost" data-t="mb" style="margin-bottom:.3rem">${tuneMB?'回到主畫面':'顯示打開的信箱'}</button>`:''):
+    `<label>${t[1]}<output id="tv_${t[0]}">${t[6]?t[6][t[0]]:hingeY()}${t[5]}</output><input type="range" data-k="${t[0]}" min="${t[2]}" max="${t[3]}" step="${t[4]}" value="${t[6]?t[6][t[0]]:hingeY()}"></label>`).join('')+
+  `<div class="row"><button class="btn" data-t="dl">下載 config.js</button><button class="btn ghost" data-t="cp">複製設定</button><button class="btn ghost" data-t="reset">重設</button></div><p class="note" id="tmsg"></p>`;
+};
+const cfgText=()=>{const o=JSON.parse(JSON.stringify(C));o.layout=Object.assign({},LY);o.mailbox=Object.assign({},MB);const d=new Date(),p2=n=>String(n).padStart(2,'0');
+  return `// ============================================================\n// 耶誕盲盒書：活動設定（版面調整於 ${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}）\n// 建議用 tools/settings.html 改文字、用活動頁的「版面調整」改位置；用記事本改時存檔請選 UTF-8\n// ============================================================\nwindow.CONFIG = ${JSON.stringify(o,null,2)};\n`};
+const showMB=on=>{tuneMB=on;const o=$('opening');if(on){o.classList.remove('out');o.classList.add('tuning');$('mbox').classList.add('open');$('mbox').classList.remove('out')}else{o.classList.add('out');o.classList.remove('tuning')}};
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k||!e.target.closest('#tune'))return;const v=+e.target.value,t=TUNE.find(x=>x[0]===k);
+  if(k==='hingeY')MB.doorHinge='50% '+v+'%';else t[6][k]=v;$('tv_'+k).textContent=v+t[5];applyVars();applyMB();fit();if(k.startsWith('orn'))orns()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=b.dataset.t;
+  if(a==='close'){showMB(false);$('tune').remove();return}
+  if(a==='fold'){const m=$('tune').classList.toggle('min');b.textContent=m?'展開':'收起';return}
+  if(a==='mb'){showMB(!tuneMB);b.textContent=tuneMB?'回到主畫面':'顯示打開的信箱';return}
+  if(a==='reset'){Object.assign(LY,{treeScale:100,treeLift:0,treeSink:18,pileScale:100,bannerScale:100,titleScale:100,garlandScale:100,ornTop:12,ornBottom:68,ornWidth:84,ornSize:11.5});orns();C.starTop=1;C.starLeft=50;Object.assign(MB,{giftLeft:34,giftBottom:53.5,giftWidth:31});applyVars();applyMB();fit();openTune();return}
+  if(a==='dl'){const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([cfgText()],{type:'text/javascript;charset=utf-8'}));el.download='config.js';document.body.appendChild(el);el.click();el.remove();$('tmsg').textContent='已下載 config.js（若沒有反應，請改按「複製設定」）';return}
+  if(a==='cp'){try{await navigator.clipboard.writeText(cfgText());$('tmsg').textContent='已複製，貼到 config.js 取代全部內容後存檔（UTF-8）'}catch(err){$('tmsg').textContent='無法自動複製，請改用「下載 config.js」'}}});
+if(qs.get('tune')){$('opening').classList.add('out');opened=true;openTune()}
+else if(!KIOSK&&ss.get('xmasbb_seen')){const back=ss.get('xmasbb_last');$('opening').classList.add('out');opened=true;
+  if(back&&byId(back)){openGift(back);$('mOpen').hidden=true;$('mNext').hidden=true;$('mGift').className='gbox';
+    const showOpen=()=>{$('mOpn').hidden=false;$('mLid').hidden=true;$('mGift').className='gbox swap'};
+    if(cur&&cur.o)$('mGift').className='gbox ornmode';else if(hasOpen)showOpen();else $('mOpn').addEventListener('load',showOpen,{once:true});$('mReveal').classList.add('on')}}
+// no mailbox opening (config.showOpening:false): straight to the tree; the kiosk logs 'start' on the first touch
+if(C.showOpening===false&&!opened){$('opening').classList.add('out');$('opening').hidden=true;opened=true;ss.set('xmasbb_seen','1');
+  if(KIOSK)addEventListener('pointerdown',()=>log('start'),{once:true,capture:true});else log('start')}
+// a page restored from the back/forward cache keeps its state; nothing to do
+
+pile();give();orns();if(window.placeCritters)requestAnimationFrame(placeCritters);
+};
+
+// ---------- data: live from the Google Sheets backend online, local gifts.js on kiosks or as a fallback ----------
+{
+const C=window.CONFIG||{},local={gifts:window.GIFTS||[],thanks:window.THANKS||[],stats:window.STATS||{}};
+let kiosk=null;try{kiosk=new URLSearchParams(location.search).get('kiosk')||localStorage.getItem('xmasbb_machine')}catch(e){}
+// kiosks try the backend too (config.kioskLive); if it can't be reached they use data/gifts.js and skip trying for 10 minutes
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const tryLive=C.apiUrl&&window.fetch&&(!kiosk||(C.kioskLive!==false&&Date.now()-(+ls.get('xmasbb_live_fail')||0)>600000));
+const useLocal=()=>{window.DATA_SRC='local';if(kiosk&&tryLive)ls.set('xmasbb_live_fail',String(Date.now()));BOOT(local)};
+if(tryLive){
+  const ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),kiosk?4000:6000);
+  fetch(C.apiUrl,ctl?{signal:ctl.signal}:{}).then(r=>r.json()).then(d=>{clearTimeout(to);if(d&&d.ok&&Array.isArray(d.gifts)){window.DATA_SRC='live';BOOT({gifts:d.gifts,thanks:d.thanks||[],stats:d.stats||{}})}else useLocal()}).catch(()=>{clearTimeout(to);useLocal()});
+}else{window.DATA_SRC='local';BOOT(local)}
+}
+</script>
+</body>
+</html>
