@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120">
+<g fill="#24466f" stroke="#24466f" stroke-linecap="round" stroke-linejoin="round">
+ <!-- sleigh -->
+ <path stroke="none" d="M18 58 Q20 46 32 48 L40 62 L96 62 Q104 62 106 54 L112 54 Q114 76 96 80 L36 80 Q22 80 18 58Z"/>
+ <path fill="none" stroke-width="4" d="M14 92 L98 92 Q112 92 116 82"/>
+ <path fill="none" stroke-width="3" d="M38 80 L34 92 M88 80 L90 92"/>
+ <!-- santa -->
+ <circle cx="70" cy="50" r="15" stroke="none"/>
+ <circle cx="74" cy="31" r="8" stroke="none"/>
+ <path stroke="none" d="M66 27 Q72 12 88 18 L82 26Z"/>
+ <circle cx="90" cy="18" r="3" stroke="none"/>
+ <path stroke="none" d="M40 44 Q46 32 60 40 L58 60 L40 60Z"/>
+ <!-- reins -->
+ <path fill="none" stroke-width="1.6" d="M80 46 Q150 40 205 52 M80 46 Q190 58 265 50"/>
+ <!-- reindeer 1 -->
+ <g transform="translate(180,40)">
+  <ellipse cx="22" cy="14" rx="22" ry="8.5" stroke="none"/>
+  <path fill="none" stroke-width="4" d="M40 10 L46 0"/>
+  <ellipse cx="50" cy="-3" rx="8" ry="4.5" stroke="none" transform="rotate(-15 50 -3)"/>
+  <path fill="none" stroke-width="2" d="M45 -6 L41 -18 M43 -12 L37 -15 M48 -7 L50 -19 M49 -13 L55 -16"/>
+  <path fill="none" stroke-width="3" d="M38 18 L50 24 L56 22 M33 19 L44 28 M8 18 L-4 26 L-10 24 M4 16 L-8 20"/>
+  <path fill="none" stroke-width="3" d="M1 10 L-6 6"/>
+ </g>
+ <!-- reindeer 2 -->
+ <g transform="translate(246,34)">
+  <ellipse cx="22" cy="14" rx="22" ry="8.5" stroke="none"/>
+  <path fill="none" stroke-width="4" d="M40 10 L46 0"/>
+  <ellipse cx="50" cy="-3" rx="8" ry="4.5" stroke="none" transform="rotate(-15 50 -3)"/>
+  <path fill="none" stroke-width="2" d="M45 -6 L41 -18 M43 -12 L37 -15 M48 -7 L50 -19 M49 -13 L55 -16"/>
+  <path fill="none" stroke-width="3" d="M38 18 L50 24 L56 22 M33 19 L44 28 M8 18 L-4 26 L-10 24 M4 16 L-8 20"/>
+  <path fill="none" stroke-width="3" d="M1 10 L-6 6"/>
+  <circle cx="57" cy="-1" r="3" fill="#e34b4b" stroke="none"/>
+ </g>
+</g>
+<g fill="#f2c14e"><circle cx="8" cy="96" r="2.5"/><circle cx="2" cy="88" r="1.8"/><circle cx="6" cy="104" r="1.5"/></g>
+</svg>
