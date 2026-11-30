@@ -108,7 +108,7 @@ window.CONFIG = {
   // 畫面上的文字
   text: {
     // 標題改用設計好的圖片（透明背景 PNG）；留空 '' 就改顯示下面的 title 文字
-    titleImage: 'images/title.png',
+    titleImage: 'images/title-2.png',
     title: '耶誕快樂！',
     subtitle: '今年耶誕節，分享你的閱讀故事，一起來裝飾這棵耶誕樹！',
     // {gift} 和 {orn} 會換成小小的禮物圖和裝飾圖
