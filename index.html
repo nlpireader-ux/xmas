@@ -527,7 +527,7 @@ addEventListener('error',e=>{const t=e.target;if(t&&t.classList&&t.classList.con
 let hasOpen=false;
 // box artwork: basic boxes gift-1…N / open-1…N (N = config.giftColors); a hidden-version gift (tier 3, 3+ participations) uses gift-secret-K / open-secret-K
 const boxKey=g=>g&&g.tier===3&&g.secret&&!g.o?'secret-'+(((+g.secret-1)%Math.max(1,+C.secretBoxes||6))+1):String(ci(g)+1);
-const boxImgs=g=>{const n=boxKey(g);return `<img src="images/gift-${n}.png" alt="">`+(C.giftLids?`<img class="lid" src="images/lid-${n}.png" alt="">`:'')};
+const boxImgs=g=>{const n=boxKey(g);return `<img src="images/gift-${n}.png?v=1130" alt="">`+(C.giftLids?`<img class="lid" src="images/lid-${n}.png" alt="">`:'')};
 const ALLOW=(C.allowedDomains||[]).map(d=>String(d).toLowerCase());
 const safeUrl=u=>{try{const x=new URL(String(u||'').trim());return x.protocol==='https:'&&!x.username&&!x.password&&ALLOW.includes(x.hostname.toLowerCase())?x.href:''}catch(e){return ''}};
 const SITE=C.siteUrl?String(C.siteUrl).replace(/\/?$/,'/'):'';
@@ -877,7 +877,7 @@ const sfx=k=>{if(!SND.on||muted||RM)return;if(SND[k]&&fileSnd(SND[k]))return;con
   icon()}}
 const openGift=id=>{
   const g=byId(id);if(!g)return;cur=g;seen.add(g.id);const n=boxKey(g);
-  $('mGift').className='gbox wob';$('mWrap').classList.remove('on');$('mBody').src=`images/gift-${n}.png`;if(C.giftLids){$('mLid').hidden=false;$('mLid').src=`images/lid-${n}.png`}else{$('mLid').hidden=true;$('mLid').removeAttribute('src')}hasOpen=false;$('mOpn').hidden=true;$('mOpn').onload=()=>{hasOpen=true};$('mOpn').onerror=()=>{hasOpen=false};$('mOpn').src=`images/open-${n}.png`;
+  $('mGift').className='gbox wob';$('mWrap').classList.remove('on');$('mBody').src=`images/gift-${n}.png?v=1130`;if(C.giftLids){$('mLid').hidden=false;$('mLid').src=`images/lid-${n}.png`}else{$('mLid').hidden=true;$('mLid').removeAttribute('src')}hasOpen=false;$('mOpn').hidden=true;$('mOpn').onload=()=>{hasOpen=true};$('mOpn').onerror=()=>{hasOpen=false};$('mOpn').src=`images/open-${n}.png?v=1130`;
   // a gift hung as an ornament shows that ornament (no box, no lid) in its card
   if(g.o){$('mGift').classList.add('ornmode');$('mBody').src=ornImg(asOrn(g));$('mLid').hidden=true;$('mLid').removeAttribute('src');$('mOpn').onload=null;$('mOpn').removeAttribute('src');hasOpen=false}
   else $('mGift').classList.remove('ornmode');
