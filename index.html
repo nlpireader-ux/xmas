@@ -7,8 +7,8 @@
 <link rel="stylesheet" href="font-a/iansui.css">
 <script src="config.js"></script>
 <script>/* no mailbox opening: hide it before anything is drawn, even while the backend data is still loading */
-if((window.CONFIG||{}).showOpening===false)document.documentElement.classList.add('noopen')</script>
-<style>html.noopen #opening{display:none!important}</style>
+{const c=window.CONFIG||{},h=document.documentElement.classList;if(c.showOpening===false)h.add('noopen');if(c.decor&&c.decor.garland===false)h.add('nogarland')}</script>
+<style>html.noopen #opening,html.nogarland #garland{display:none!important}</style>
 <script src="data/gifts.js"></script>
 <script src="lib/qrcode.js"></script>
 <style>
@@ -83,7 +83,9 @@ button{font:inherit;color:inherit}
 .thx{font-size:.9rem;color:var(--muted);margin:-.4rem 0 1rem;text-align:center}
 .thx q{quotes:'「' '」'}
 #musicBtn{position:fixed;left:max(.7rem,env(safe-area-inset-left));bottom:max(.7rem,env(safe-area-inset-bottom));z-index:31;width:2.8rem;height:2.8rem;border:0;border-radius:50%;background:rgba(31,58,92,.82);color:#fff;font-size:1.2rem;cursor:pointer;box-shadow:0 .3rem .8rem rgba(31,58,92,.3)}
-#musicBtn.off{background:rgba(255,255,255,.85);opacity:.85}
+#musicBtn{display:grid;place-items:center}#musicBtn .slash{display:none}
+#musicBtn.off .slash{display:inline}
+#musicBtn.off{background:rgba(31,58,92,.55)}
 html.zooming #musicBtn{bottom:5rem}
 .giftcard .snd{position:absolute;left:.7rem;top:.7rem;z-index:5;width:2.4rem;height:2.4rem;border:0;border-radius:50%;background:rgba(255,255,255,.8);font-size:1.05rem;cursor:pointer;box-shadow:0 .15rem .4rem rgba(0,0,0,.12)}
 .resp{margin-top:1.1rem;border-top:1.5px dashed #d9cfbd;padding-top:.8rem;text-align:left}
@@ -650,9 +652,25 @@ $('findBtn').addEventListener('click',()=>{closeAll();$('fdOut').innerHTML='';$(
 // codes are matched loosely: spaces, full/half width, case and a trailing 老公公 are ignored; 2+ characters may match part of a code
 const norm=x=>String(x||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase().replace(/老公公$/,'');
 $('fdInput').placeholder=T.findHint||'例如：小雪';
-$('fdForm').addEventListener('submit',e=>{e.preventDefault();const q=norm($('fdInput').value);if(!q)return;
+// find by e-mail (config.findBy:'email'): the browser sends only a SHA-256 fingerprint of the address to the backend,
+// which answers with the matching gift / response ids — no e-mail is ever published or sent in plain text
+const BYMAIL=C.findBy==='email'&&!!C.apiUrl;
+if(BYMAIL){$('fdInput').type='email';$('fdInput').setAttribute('inputmode','email');$('fdInput').setAttribute('aria-label','你填表單時用的 Email');$('fdInput').setAttribute('autocomplete','email')}
+const sha=async t=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+$('fdForm').addEventListener('submit',async e=>{e.preventDefault();
+  if(BYMAIL){const m=String($('fdInput').value||'').trim().toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('fdOut').innerHTML=`<p class="thx" style="margin:1rem 0 0">${esc(T.findBadMail||'請輸入正確的 Email')}</p>`;return}
+    $('fdOut').innerHTML=`<p class="thx" style="margin:1rem 0 0">${esc(T.findWait||'查詢中…')}</p>`;
+    try{const h=await sha(m),ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),8000);
+      const r=await fetch(C.apiUrl+(C.apiUrl.includes('?')?'&':'?')+'mine='+h,ctl?{signal:ctl.signal}:{});clearTimeout(to);const d=await r.json();
+      if(!d||!d.ok)throw 0;const gi=new Set(d.gifts||[]),ti=new Set(d.thanks||[]);
+      showFound(ALL.filter(g=>g.date<=TODAY&&gi.has(g.id)),TH.filter(t=>ti.has(t.id)),false)}
+    catch(err){$('fdOut').innerHTML=`<p class="thx" style="margin:1rem 0 0">${esc(T.findFail||'現在查不到，請稍後再試一次。')}</p>`}
+    return}
+  const q=norm($('fdInput').value);if(!q)return;
   const pick=list=>{const ex=list.filter(x=>norm(x.from)===q);return ex.length||q.length<2?ex:list.filter(x=>norm(x.from).includes(q))};
-  const mg=pick(ALL.filter(g=>g.date<=TODAY)),mo=pick(TH),got=mg.reduce((n,g)=>n+(g.n||0),0);
+  showFound(pick(ALL.filter(g=>g.date<=TODAY)),pick(TH),true)});
+function showFound(mg,mo,showNames){const got=mg.reduce((n,g)=>n+(g.n||0),0);
   const codes=[...new Set([...mg,...mo].map(x=>x.from))];
   document.querySelectorAll('.hi').forEach(x=>x.classList.remove('hi'));
   mg.forEach(g=>{const b=document.querySelector(`#pile .gbox[data-id="${g.id}"],.orn[data-gid="${g.id}"]`);if(b)b.classList.add('hi')});
@@ -660,7 +678,7 @@ $('fdForm').addEventListener('submit',e=>{e.preventDefault();const q=norm($('fdI
   {const f=document.querySelector('.hi');if(f&&SCROLL)f.scrollIntoView({behavior:'smooth',block:'center'})}
   log('find');
   $('fdOut').innerHTML=!mg.length&&!mo.length?`<p class="thx" style="margin:1rem 0 0">${esc(T.findNone)}</p>`:
-    `${codes.length>1?`<p class="thx" style="margin:.8rem 0 0">找到這些代號：${codes.map(esc).join('、')}</p>`:codes.length?`<p class="thx" style="margin:.8rem 0 0">${esc(codes[0])}</p>`:''}<p class="tkline">${esc(tpl(mg.length&&mo.length?T.findSum:mg.length?T.findSumGift:T.findSumOrn,{g:mg.length,n:got,o:mo.length}))}</p><ul class="found">${mg.map(g=>`<li><button class="fitem" data-g="${esc(g.id)}">${g.o?`<span class="fthumb"><img src="${ornImg(asOrn(g))}" alt=""></span>`:`<span class="fthumb gbox">${boxImgs(g)}</span>`}<span><b>${esc(tpl(T.findGiftItem,{gto:g.to,gid:g.id}))}</b><small>${esc(tpl(T.gotThanks,{n:g.n||0}))}・禮物編號 ${esc(g.id)}</small></span></button></li>`).join('')}${mo.map(t=>{const tg=byId(t.to),th=C.responsesOnTree?`<img src="${ornImg(t)}" alt="">`:tg?(tg.o?`<img src="${ornImg(asOrn(tg))}" alt="">`:''):'';return `<li><button class="fitem" ${!C.responsesOnTree&&tg?`data-g="${esc(tg.id)}"`:`data-o="${esc(t.id)}"`}><span class="fthumb${!C.responsesOnTree&&tg&&!tg.o?' gbox':''}">${!C.responsesOnTree&&tg&&!tg.o?boxImgs(tg):th}</span><span><b>${esc(tpl(T.findOrnItem,{style:ornName(t),gto:tg?tg.to:t.to}))}</b><small>「${esc(t.msg)}」</small></span></button></li>`}).join('')}</ul>`});
+    `${!showNames?'':codes.length>1?`<p class="thx" style="margin:.8rem 0 0">找到這些代號：${codes.map(esc).join('、')}</p>`:codes.length?`<p class="thx" style="margin:.8rem 0 0">${esc(codes[0])}</p>`:''}<p class="tkline">${esc(tpl(mg.length&&mo.length?T.findSum:mg.length?T.findSumGift:T.findSumOrn,{g:mg.length,n:got,o:mo.length}))}</p><ul class="found">${mg.map(g=>`<li><button class="fitem" data-g="${esc(g.id)}">${g.o?`<span class="fthumb"><img src="${ornImg(asOrn(g))}" alt=""></span>`:`<span class="fthumb gbox">${boxImgs(g)}</span>`}<span><b>${esc(tpl(T.findGiftItem,{gto:g.to,gid:g.id}))}</b><small>${esc(tpl(T.gotThanks,{n:g.n||0}))}</small></span></button></li>`).join('')}${mo.map(t=>{const tg=byId(t.to),th=C.responsesOnTree?`<img src="${ornImg(t)}" alt="">`:tg?(tg.o?`<img src="${ornImg(asOrn(tg))}" alt="">`:''):'';return `<li><button class="fitem" ${!C.responsesOnTree&&tg?`data-g="${esc(tg.id)}"`:`data-o="${esc(t.id)}"`}><span class="fthumb${!C.responsesOnTree&&tg&&!tg.o?' gbox':''}">${!C.responsesOnTree&&tg&&!tg.o?boxImgs(tg):th}</span><span><b>${esc(tpl(T.findOrnItem,{style:ornName(t),gto:tg?tg.to:t.to}))}</b><small>「${esc(t.msg)}」</small></span></button></li>`}).join('')}</ul>`}
 $('fdOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){$('fd').classList.remove('on');openGift(b.dataset.g)}if(b.dataset.o)openThanks(b.dataset.o)});
 
 // ---------- give bar ----------
@@ -703,9 +721,9 @@ if(SCROLL){const sc=$('scene'),home=sc.parentNode,next=sc.nextSibling;
   // on:'ground' (y = share of the gift pile's height) or 'tree' (y = share of the tree's height);
   // size = width in tree widths, or h = height as a share of the tree's height; layer:'back' stands behind the tree;
   // move:'fly' glides across the whole scene in an X
-  const DEF=[{x:-.5,y:.12,size:.26,on:'ground'},{move:'fly',size:.34},{x:.14,y:.82,h:.24,on:'tree'},{x:.58,y:0,h:.75,on:'ground',layer:'back'},{x:-.51,y:0,h:.9,on:'ground',layer:'back'}];
+  const DEF=[{x:-.5,y:.12,size:.26,on:'ground'},{move:'fly',size:.34},{x:.14,y:.82,h:.24,on:'tree'},{x:.72,y:0,h:.7,on:'ground',layer:'back'},{x:.46,y:0,h:.8,on:'ground',layer:'back'},{x:-.47,y:0,h:.8,on:'ground',layer:'back',flip:true}];
   const P=shown.map(c=>Object.assign({},DEF[CR.indexOf(c)]||DEF[0],c));
-  const mk=(c,i)=>`<img class="critter m-${esc(c.move||'breathe')}${c.flip?' flip':''}" data-n="${i}" src="${esc(c.img)}" alt="${esc(c.name||'')}" style="animation-delay:${(i*.7).toFixed(1)}s;z-index:${2+i}">`;
+  const mk=(c,i)=>`<img class="critter m-${esc(c.move||'breathe')}${c.flip?' flip':''}" data-n="${i}" src="${esc(c.img)}" alt="${esc(c.name||'')}" style="animation-delay:${(i*.7).toFixed(1)}s;z-index:${20-i}">`;
   $('crittersBack').innerHTML=P.map((c,i)=>c.layer==='back'?mk(c,i):'').join('');
   $('critters').innerHTML=P.map((c,i)=>c.layer!=='back'?mk(c,i):'').join('');
   document.querySelectorAll('.critter').forEach(im=>im.addEventListener('load',()=>window.placeCritters&&placeCritters(),{once:true}));
@@ -716,7 +734,7 @@ if(SCROLL){const sc=$('scene'),home=sc.parentNode,next=sc.nextSibling;
       const ps=!ZOOM&&W<560?(+C.creaturePhoneScale||.78):1,w=(c.h?th*c.h*ar:tw*(c.size||.26))*(+c.scale||1)*ps;el.style.width=w+'px';
       if(c.move==='fly'){el.style.left='0px';el.style.bottom='0px';if(!flyers.includes(el)){flyers.push(el);fly(el,w)}else el._w=w;return}
       // up to 30% may run off the screen edge on narrow phones
-      let x=W/2+tw*(c.x||0);const m=w*.5+2,lim=v=>Math.max(m,Math.min(W-m,v));x=lim(x);  // always keep the whole creature inside the scene
+      let x=W/2+tw*(c.x||0)*(ps<1?1.3:1);const m=w*.5+2,lim=v=>Math.max(m,Math.min(W-m,v));x=lim(x);  // always keep the whole creature inside the scene
       el.style.bottom=(c.on==='tree'?GEO.tb+GEO.th*(c.y||0):GEO.lift+GEO.ph*(c.y||0))+'px';el.style.left=(x-w/2)+'px';
       if(c.layer==='back'||c.avoid===false||c.on==='tree')return;
       // front creatures on the ground step outwards until no ornament covers their head
@@ -817,7 +835,8 @@ $('sndBtn').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem(
  const allowed=MU.on&&(!KIOSK||MU.kiosk);let mOff=(()=>{try{return localStorage.getItem('xmasbb_music')==='0'}catch(e){return false}})(),playing=false,timer=null,bus=null;
  if(allowed){
   const btn=document.createElement('button');btn.id='musicBtn';btn.type='button';document.body.appendChild(btn);
-  const icon=()=>{btn.textContent=playing?'🎵':'🔈';btn.title=playing?'關閉背景音樂':'播放背景音樂';btn.setAttribute('aria-label',btn.title);btn.classList.toggle('off',!playing)};
+  btn.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.83V5l12-2v12.5a3 3 0 1 1-2-2.83V7.1l-8 1.4z"/><line class="slash" x1="3" y1="21" x2="21" y2="3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const icon=()=>{btn.title=playing?'關閉背景音樂':'播放背景音樂';btn.setAttribute('aria-label',btn.title);btn.classList.toggle('off',!playing)};
   const hz=m=>440*Math.pow(2,(m-69)/12),BAR=3.2;   // slow: about 56 bpm in 4/4
   // chords (midi) — Cmaj7, Am7, Fmaj7, G6, Em7, Am7, Dm7, Gsus — and a gentle melody line, one or two notes per bar
   const CH=[[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,59,64],[40,47,55,62],[45,52,60,67],[38,45,53,60],[43,50,55,62]];

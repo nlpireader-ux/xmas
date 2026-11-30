@@ -24,6 +24,8 @@ window.CONFIG = {
   // 後台網址（Google Apps Script 部署後的「網頁應用程式網址」）；留空則線上版也讀 data/gifts.js
   // 觸控機也先讀後台（連得上就即時更新；連不上自動改用 data/gifts.js，10 分鐘後再試）；false＝觸控機只用本機檔案
   kioskLive: true,
+  // 「找我的禮物和裝飾」用什麼找：'email'（需要後台）或 'name'（表單填的名稱）
+  findBy: 'email',
   apiUrl: 'https://script.google.com/macros/s/AKfycbwOeRNW-LWwoeJDcERSrWRJCUB0EyjPaualLgey47hu7YnTDcNLS2UoZx9dnTGjiMcaLQ/exec',
 
   // 禮物沒有填借閱連結時，改連到這裡（電子書服務平台首頁）
@@ -72,13 +74,14 @@ window.CONFIG = {
   // 每隻的位置：x＝離樹中心幾個樹寬（負數在左）；on:'ground'（y＝禮物堆高度的比例）或 'tree'（y＝樹高的比例）
   // size＝寬度（樹寬的比例），或 h＝身高（樹高的比例）；layer:'back' 站在樹後面；flip:true 左右翻轉
   // move：hop 跳、fly 在畫面上交叉滑翔、tilt 歪頭、nod 低頭、sway 左右搖晃、breathe 呼吸
-  creatureAt: [10, 30, 60, 100, 150],
+  creatureAt: [10, 30, 60, 100, 150, 200],
   creatures: [
     { name: '花冠紙兔', img: 'images/creature-1.png', move: 'hop', x: -0.5, y: 0.12, size: 0.26, on: 'ground' },
     { name: '秋葉鼯鼠', img: 'images/creature-2.png', move: 'fly', size: 0.34 },
     { name: '莓果貓頭鷹', img: 'images/creature-3.png', move: 'tilt', x: 0.14, y: 0.82, h: 0.24, on: 'tree' },
-    { name: '綠葉小鹿', img: 'images/creature-4.png', move: 'nod', x: 0.58, y: 0, h: 0.75, on: 'ground', layer: 'back' },
-    { name: '紫花白熊', img: 'images/creature-5.png', move: 'sway', x: -0.51, y: 0, h: 0.9, on: 'ground', layer: 'back' }
+    { name: '綠葉小鹿', img: 'images/creature-4.png', move: 'nod', x: 0.72, y: 0, h: 0.7, on: 'ground', layer: 'back' },
+    { name: '曉書', img: 'images/creature-5.png', move: 'breathe', x: 0.46, y: 0, h: 0.8, on: 'ground', layer: 'back' },
+    { name: '文青墨痕', img: 'images/creature-6.png', move: 'breathe', x: -0.47, y: 0, h: 0.8, on: 'ground', layer: 'back', flip: true }
   ],
   showOpening: false,
   // 回應是否也在樹上掛一個吊飾；false＝回應只出現在被回應的禮物裡
@@ -140,9 +143,12 @@ window.CONFIG = {
     mileHello: '{name} 來到耶誕樹了！',
     respTitle: '讀者的回應（{n}）',
     findMine: '找我的禮物和裝飾',
-    findTitle: '輸入你在表單留的名稱',
-    findHint: '例如：小雪',
-    findNone: '還沒有找到這個代號的禮物或裝飾；新的回覆審核後才會出現。',
+    findTitle: '輸入你填表單時用的 Email',
+    findHint: '例如：name@gmail.com',
+    findWait: '查詢中…',
+    findFail: '現在查不到，請稍後再試一次。',
+    findBadMail: '請輸入正確的 Email',
+    findNone: '還沒有找到這個 Email 的禮物或回應；新的回覆要等耶誕工廠包裝好才會出現。',
     findSum: '你分享了 {g} 個閱讀故事（共收到 {n} 個回應），也回應了 {o} 個故事。',
     findSumGift: '你分享了 {g} 個閱讀故事（共收到 {n} 個回應）。',
     findSumOrn: '你回應了 {o} 個閱讀故事。',
