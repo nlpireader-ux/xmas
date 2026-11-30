@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="font-a/iansui.css">
 <script src="config.js?v=1130e"></script>
 <script>/* no mailbox opening: hide it before anything is drawn, even while the backend data is still loading */
-{const c=window.CONFIG||{},h=document.documentElement.classList;if(c.showOpening===false)h.add('noopen');if(c.decor&&c.decor.garland===false)h.add('nogarland')}</script>
+{const c=window.CONFIG||{},h=document.documentElement.classList;if(c.showOpening===false)h.add('noopen');if(c.decor&&c.decor.garland===false)h.add('nogarland');if(c.bgImage&&/^images\/[\w.-]+\.(jpe?g|png|webp)$/i.test(c.bgImage))document.documentElement.style.setProperty('--bgimg',`url(${c.bgImage})`);const ti=(c.text||{}).titleImage;if(ti){const l=document.createElement('link');l.rel='preload';l.as='image';l.href=ti;document.head.appendChild(l)}}</script>
 <style>html.noopen #opening,html.nogarland #garland{display:none!important}</style>
 <script src="data/gifts.js"></script>
 <script src="lib/qrcode.js"></script>
@@ -384,7 +384,7 @@ html.kiosk .mile .mi{width:2rem;height:2rem}
 
 <main class="app">
   <header class="top"><img id="logo" src="images/logo.png" alt="國立公共資訊圖書館"><button class="findbtn" id="findBtn" hidden></button></header>
-  <section class="hero"><img class="garland" id="garland" src="images/deco-garland.png" alt=""><h1 id="title"></h1><p id="sub"></p><p class="hint" id="hint" hidden></p></section>
+  <section class="hero"><img class="garland" id="garland" alt="" hidden><h1 id="title"></h1><p id="sub"></p><p class="hint" id="hint" hidden></p></section>
   <section class="scene" id="scene" aria-label="耶誕樹與樹下的禮物">
     <button id="zoomBtn" type="button">🔍 放大耶誕樹</button>
     <div class="stage" id="stage">
@@ -540,8 +540,8 @@ const borrowLink=g=>{const direct=safeUrl(g.url)||searchUrl(g)||safeUrl(C.defaul
 const qrSvg=url=>{try{const q=qrcode(0,'M');q.addData(url);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}};
 
 // ---------- text ----------
-$('title').textContent=T.title;
-if(T.titleImage){const im=new Image();im.className='timg';im.alt=T.title||'';im.onload=()=>{$('title').textContent='';$('title').appendChild(im)};im.src=T.titleImage}$('sub').textContent=T.subtitle;if(T.hint&&!KIOSK){$('hint').innerHTML=esc(T.hint).replace('{gift}','<img class="hicon" src="images/gift-1.png" alt="禮物">').replace('{orn}','<img class="hicon" src="images/orn-1.png" alt="裝飾">');$('hint').hidden=false}$('sub').hidden=!T.subtitle;
+// with a title picture, the text title is only a fallback if the picture fails, so it never flashes while the picture loads
+if(T.titleImage){const im=new Image();im.className='timg';im.alt=T.title||'';im.onload=()=>{$('title').textContent='';$('title').appendChild(im)};im.onerror=()=>{$('title').textContent=T.title};im.src=T.titleImage}else $('title').textContent=T.title;$('sub').textContent=T.subtitle;if(T.hint&&!KIOSK){$('hint').innerHTML=esc(T.hint).replace('{gift}','<img class="hicon" src="images/gift-1.png" alt="禮物">').replace('{orn}','<img class="hicon" src="images/orn-1.png" alt="裝飾">');$('hint').hidden=false}$('sub').hidden=!T.subtitle;
 $('mOpen').textContent=T.open;$('mNext').textContent=T.another;
 if(C.previewDate){$('badge').style.display='block';$('badge').textContent='預覽模式：'+(+C.previewDate.slice(5,7))+'/'+(+C.previewDate.slice(8,10))+(KIOSK?'・機台 '+MACHINE:'')}
 
@@ -600,7 +600,7 @@ if(window.visualViewport){const pz=()=>document.documentElement.classList.toggle
 
 // ---------- decorations (all images replaceable; switch each off in config.decor) ----------
 const D=Object.assign({baubles:true,garland:true,sparkles:true,snowflakes:true},C.decor||{});
-if(!D.garland)$('garland').hidden=true;
+if(D.garland){$('garland').src='images/deco-garland.png';$('garland').hidden=false}
 const WIDE=matchMedia('(min-width:820px) and (min-aspect-ratio:5/4)');
 // [x %, string length vh, size vmin, image]
 const BP=[[3,20,7,1],[57,2,4.2,3],[66,6,4.8,1],[75,1,3.8,2],[83,12,6,2],[91,24,7,1],[97,14,5.2,3]];
