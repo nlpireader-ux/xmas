@@ -11,7 +11,7 @@ window.CONFIG = {
 
   // 測試用的「假裝今天是哪一天」；畫面左上會出現紅色「預覽模式」標籤
   // ★ 正式上線前，請改成空白：previewDate: '',
-  previewDate: '2026-12-20',
+  previewDate: '',
 
   // 送禮表單網址（Google 表單的「傳送」→ 連結）
   formUrl: 'https://forms.gle/GkMuRpjeB3EMxzxT9',
