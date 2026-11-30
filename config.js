@@ -20,6 +20,26 @@ window.CONFIG = {
   // 回禮按鈕用完整的表單網址帶入禮物編號（短網址轉址時可能會把編號弄丟）
   formPrefillUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfLcpqQE7YskFkmpmTPp-AAOzRPBgGWyG0FVdgB7vY9Dfnw3Q/viewform',
   formRelayEntry: 'entry.885211824',
+  // 推薦書單（books.html）：讀者按「就推薦這本」會打開表單並自動填好書名與電子書連結
+  formBookEntry: 'entry.346833105',      // 表單「書名」題
+  formBookLinkEntry: 'entry.1814871012', // 表單「若由推薦書單選書者…」題
+  // 每本書：t 書名、a 作者、url 電子書平台網址（只接受 allowedDomains 內的網址）、c 書封圖片（放在 images/books/）、note 一句推薦語（可省略）
+  // 清空成 booklist: [] 就會隱藏推薦書單的入口
+  booklist: [
+    { t: '晴空小侍郎', a: '哲也', url: 'https://ebook.nlpi.edu.tw/book/18466', c: 'images/books/18466.jpg', note: '' },
+    { t: '不丟東西的整理術：放不掉的記憶與情感，再也無須斷捨離！', a: '米田瑪麗娜', url: 'https://ebook.nlpi.edu.tw/book/47144', c: 'images/books/47144.jpg', note: '' },
+    { t: '翻轉首爾：叛民城市議題漫遊', a: '', url: 'https://ebook.nlpi.edu.tw/book/48618', c: 'images/books/48618.jpg', note: '' },
+    { t: '到烏龜國去', a: '劉旭恭', url: 'https://ebook.nlpi.edu.tw/book/37306', c: 'images/books/37306.jpg', note: '' },
+    { t: '蜜蜂與遠雷', a: '恩田陸', url: 'https://ebook.nlpi.edu.tw/book/38624', c: 'images/books/38624.jpg', note: '' },
+    { t: '如果生物課都這麼ㄎㄧㄤ！', a: '10秒鐘教室', url: 'https://ebook.nlpi.edu.tw/book/44254', c: 'images/books/44254.jpg', note: '' },
+    { t: '妳離開之後', a: '', url: 'https://ebook.nlpi.edu.tw/book/45416', c: 'images/books/45416.jpg', note: '' },
+    { t: '給媽媽的深夜日記', a: '薇拉．希蘭達妮', url: 'https://ebook.nlpi.edu.tw/book/45654', c: 'images/books/45654.jpg', note: '' },
+    { t: '當過動媽遇到亞斯兒，有時還有亞斯爸', a: '卓惠珠（花媽）', url: 'https://ebook.nlpi.edu.tw/book/48726', c: 'images/books/48726.jpg', note: '' },
+    { t: '又破又舊的麵包車', a: '', url: 'https://ebook.nlpi.edu.tw/book/50060', c: 'images/books/50060.jpg', note: '' },
+    { t: '四維街一號', a: '楊双子', url: 'https://ebook.nlpi.edu.tw/book/54579', c: 'images/books/54579.jpg', note: '' },
+    { t: '取材．執筆．推敲：《被討厭的勇氣》作者直授，最全面的寫作指南', a: '古賀史健', url: 'https://ebook.nlpi.edu.tw/book/50881', c: 'images/books/50881.jpg', note: '' },
+    { t: '請把燈關了', a: '', url: 'https://ebook.nlpi.edu.tw/book/50207', c: 'images/books/50207.jpg', note: '' }
+  ],
 
   // 後台網址（Google Apps Script 部署後的「網頁應用程式網址」）；留空則線上版也讀 data/gifts.js
   // 觸控機也先讀後台（連得上就即時更新；連不上自動改用 data/gifts.js，10 分鐘後再試）；false＝觸控機只用本機檔案
@@ -125,6 +145,8 @@ window.CONFIG = {
     relayKioskSub: '留一句謝謝，再掛一個裝飾到樹上',
     backNote: '借閱頁會開在新分頁；借完書關掉那個分頁，就會回到這裡。',
     relaySoon: '回應表單即將開放',
+    booklistLink: '沒想法？看看館員推薦的電子書',
+    booklistShort: '推薦書單',   // 手機下方浮動按鈕上的短字
     giveWeb: '我想裝飾耶誕樹',
     giveKiosk: '用手機掃描：我想裝飾耶誕樹',
     giveNote: '送出後，耶誕工廠需要一些工作天包裝禮物、掛上裝飾。記得把這個頁面加入書籤，之後回來樹下找找你的禮物！',

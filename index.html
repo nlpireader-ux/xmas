@@ -16,7 +16,8 @@
 <script src="config.js?v=1130e"></script>
 <script>/* no mailbox opening: hide it before anything is drawn, even while the backend data is still loading */
 {const c=window.CONFIG||{},h=document.documentElement.classList;if(c.showOpening===false)h.add('noopen');if(c.decor&&c.decor.garland===false)h.add('nogarland');if(c.bgImage&&/^images\/[\w.-]+\.(jpe?g|png|webp)$/i.test(c.bgImage))document.documentElement.style.setProperty('--bgimg',`url(${c.bgImage})`);const ti=(c.text||{}).titleImage;if(ti){const l=document.createElement('link');l.rel='preload';l.as='image';l.href=ti;document.head.appendChild(l)}}</script>
-<style>html.noopen #opening,html.nogarland #garland{display:none!important}</style>
+<style>html.noopen #opening,html.nogarland #garland{display:none!important}html .give a.booklist,html.scroll .give a.booklist{min-height:2.6rem;padding:0 1.3rem;background:rgba(255,255,255,.92);color:var(--red);border:1.5px solid var(--red);box-shadow:none;animation:none;font-size:.98rem;text-shadow:none;border-radius:99px;display:inline-flex;align-items:center;text-decoration:none}
+</style>
 <script src="data/gifts.js"></script>
 <script src="lib/qrcode.js"></script>
 <style>
@@ -248,6 +249,15 @@ html.scroll body{height:auto;min-height:100vh;overflow:visible;touch-action:mani
 html.scroll .app{overflow-x:clip}
 #more{position:fixed;left:50%;bottom:max(.8rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:.35rem;padding:.45rem 1rem;border:0;border-radius:99px;background:rgba(31,58,92,.82);color:#fff;font-size:.95rem;box-shadow:0 .4rem 1rem rgba(31,58,92,.3);cursor:pointer;animation:nudge 1.6s ease-in-out infinite;transition:opacity .3s}
 #more.gone{opacity:0;pointer-events:none}
+/* phones and tablets: the "decorate the tree" button floats at the bottom until the real one scrolls into view */
+#cta{display:none}
+@media(max-width:819px){html.scroll:not(.kiosk) #cta{position:fixed;left:max(4.1rem,calc(env(safe-area-inset-left) + 3.6rem));right:max(.6rem,env(safe-area-inset-right));bottom:max(.7rem,env(safe-area-inset-bottom));z-index:30;display:flex;gap:.45rem;justify-content:center;transition:opacity .3s,transform .3s}
+  html.scroll #cta a{display:inline-flex;align-items:center;justify-content:center;min-height:2.8rem;padding:0 1.1rem;border-radius:99px;text-decoration:none;font-size:1rem;white-space:nowrap;box-shadow:0 .4rem 1rem rgba(31,58,92,.28)}
+  html.scroll #cta a.main{background:var(--red);color:#fff;flex:0 1 auto}
+  html.scroll #cta a.sub{background:rgba(255,255,255,.95);color:var(--red);border:1.5px solid var(--red);font-size:.92rem;padding:0 .9rem}
+  html.scroll #cta.gone{opacity:0;transform:translateY(1rem);pointer-events:none}
+  html.hascta #more{bottom:calc(max(.7rem,env(safe-area-inset-bottom)) + 3.4rem)}
+  html.zooming #cta,html.pinched #cta{display:none!important}}
 /* short phone screens: a more compact greeting leaves room for the tree and gifts */
 @media(max-width:600px) and (max-height:760px){html.scroll .garland{width:calc(min(15rem,56%) * var(--gs,1));margin-bottom:-.7rem}html.scroll .hero h1 img.timg{height:calc(clamp(4.2rem,10.5vh,8rem) * var(--ts,1))}html.scroll .hero p{font-size:.98rem;line-height:1.5}html.scroll .hero .hint{margin-top:.4rem;padding:.2rem .8rem;font-size:.88rem}html.scroll .app{gap:.45rem}}
 @keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,.35rem)}}
@@ -400,6 +410,7 @@ html.kiosk .mile .mi{width:2rem;height:2rem}
   </section>
   <footer class="give" id="give"></footer>
   <button id="more" class="gone" type="button">往下看看禮物 ↓</button>
+  <nav id="cta" class="gone" aria-label="參與活動"></nav>
 </main>
 
 <div class="opening" id="opening" role="button" tabindex="0" aria-label="開始">
@@ -697,8 +708,16 @@ const give=()=>{
   if(!C.formUrl){$('give').innerHTML=com+(T.giveSoon?`<span class="soon">${esc(T.giveSoon)}</span>`:'');return}
   $('give').innerHTML=com+(window.mileHtml?mileHtml():'')+(KIOSK
     ?`<div class="qrmini"><div class="qr">${qrSvg(C.formUrl)}</div><span>${esc(T.giveKiosk)}</span></div>`
-    :`<a href="go.html?to=give" target="_blank" rel="noopener">${esc(T.giveWeb)}</a>`)+((KIOSK?T.giveNoteKiosk:T.giveNote)?`<p class="givenote">${esc(KIOSK?T.giveNoteKiosk:T.giveNote)}</p>`:'');
+    :`<a href="go.html?to=give" target="_blank" rel="noopener">${esc(T.giveWeb)}</a>`+(Array.isArray(C.booklist)&&C.booklist.length&&T.booklistLink?`<a class="booklist" href="books.html">${esc(T.booklistLink)}</a>`:''))+((KIOSK?T.giveNoteKiosk:T.giveNote)?`<p class="givenote">${esc(KIOSK?T.giveNoteKiosk:T.giveNote)}</p>`:'');
+  if(!KIOSK&&window.setCta)setCta();
 };
+// floating call-to-action for phones: shown while the real buttons at the bottom are off screen
+window.setCta=()=>{const cta=$('cta');if(!cta||KIOSK||!C.formUrl||!T.giveWeb)return;
+  const hasList=Array.isArray(C.booklist)&&C.booklist.length&&T.booklistShort;
+  cta.innerHTML=`<a class="main" href="go.html?to=give" target="_blank" rel="noopener">${esc(T.giveWeb)}</a>`+(hasList?`<a class="sub" href="books.html">${esc(T.booklistShort)}</a>`:'');
+  if(cta.dataset.on)return;cta.dataset.on='1';document.documentElement.classList.add('hascta');
+  const show=v=>{cta.classList.toggle('gone',!v);document.documentElement.classList.toggle('hascta',v)};
+  if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{const e=es[es.length-1];show(!e.isIntersecting)},{threshold:.15});io.observe($('give'))}else show(true)};
 
 
 

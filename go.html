@@ -52,15 +52,19 @@ const id=String(qs.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,
 const src=String(qs.get('s')||'w').replace(/[^A-Za-z0-9]/g,'').slice(0,4)||'w';
 // thank-you form: the address comes only from config.js (Google Forms), with this gift's id filled in
 const give=qs.get('to')==='give';
+const bi=qs.get('b'),pick=give&&bi!=null&&/^\d{1,3}$/.test(bi)&&Array.isArray(C.booklist)?C.booklist[+bi]||null:null;
 const formDest=()=>{const base=String(C.formPrefillUrl||C.formUrl||'');try{const x=new URL(base);
   if(x.protocol!=='https:'||x.username||x.password||!['docs.google.com','forms.gle'].includes(x.hostname))return '';
-  if(!give&&C.formRelayEntry&&/^G[0-9]+$/.test(id)){x.searchParams.set('usp','pp_url');x.searchParams.set(String(C.formRelayEntry),id)}return x.href}catch(e){return ''}};
+  if(!give&&C.formRelayEntry&&/^G[0-9]+$/.test(id)){x.searchParams.set('usp','pp_url');x.searchParams.set(String(C.formRelayEntry),id)}
+  // a book picked from the staff list (books.html): fill in its title and e-book link; both come only from config.js, never from the address bar
+  if(give&&pick){x.searchParams.set('usp','pp_url');if(C.formBookEntry)x.searchParams.set(String(C.formBookEntry),pick.t);if(C.formBookLinkEntry&&safeUrl(pick.url))x.searchParams.set(String(C.formBookLinkEntry),safeUrl(pick.url))}
+  return x.href}catch(e){return ''}};
 if(qs.get('to')==='thanks'||give){
   const card=document.getElementById('card'),dest=formDest(),logo='<img src="images/logo.png" alt="國立公共資訊圖書館">';
   if(!dest){card.classList.add('err');card.innerHTML=`${logo}<h1>${give?'分享':'回應'}表單尚未開放</h1><p class="book">請稍後再試，謝謝你！</p>`}
   else{const host=new URL(dest).hostname;
-    card.innerHTML=`${logo}<h1>即將前往${give?'分享':'回應'}表單</h1><p class="book">國資圖耶誕閱讀樹・${give?'分享你的閱讀故事，一起裝飾耶誕樹':'回應這個閱讀故事'}</p><p class="to">使用 Google 表單填寫</p><p class="host">${esc(host)}</p><div class="bar"><i></i></div><a class="btn" href="${esc(dest)}">沒有自動跳轉？點這裡</a><p class="back">${!give&&/^G[0-9]+$/.test(id)?'表單會自動填好你要回禮的那份禮物。':''}填完後回到這裡或關掉分頁，就能回到耶誕樹。</p><button class="btn ghost" type="button" data-home>回到耶誕樹</button>`;
-    if(C.goatcounter&&/^[a-z0-9-]+$/i.test(C.goatcounter))new Image().src=`https://${C.goatcounter}.goatcounter.com/count?p=${encodeURIComponent(give?'/give-form':'/thanks-form/'+id)}&t=${encodeURIComponent('回禮表單')}&e=true&rnd=${Math.random().toString(36).slice(2)}`;
+    card.innerHTML=`${logo}<h1>即將前往${give?'分享':'回應'}表單</h1><p class="book">${pick?`你選了《${esc(pick.t)}》，書名會自動幫你填好`:`國資圖耶誕閱讀樹・${give?'分享你的閱讀故事，一起裝飾耶誕樹':'回應這個閱讀故事'}`}</p><p class="to">使用 Google 表單填寫</p><p class="host">${esc(host)}</p><div class="bar"><i></i></div><a class="btn" href="${esc(dest)}">沒有自動跳轉？點這裡</a><p class="back">${!give&&/^G[0-9]+$/.test(id)?'表單會自動填好你要回禮的那份禮物。':''}填完後回到這裡或關掉分頁，就能回到耶誕樹。</p><button class="btn ghost" type="button" data-home>回到耶誕樹</button>`;
+    if(C.goatcounter&&/^[a-z0-9-]+$/i.test(C.goatcounter))new Image().src=`https://${C.goatcounter}.goatcounter.com/count?p=${encodeURIComponent(give?(pick?'/give-form/book-'+(+bi+1):'/give-form'):'/thanks-form/'+id)}&t=${encodeURIComponent('回禮表單')}&e=true&rnd=${Math.random().toString(36).slice(2)}`;
     setTimeout(()=>location.replace(dest),2200)}
 }else{
 const go=list=>{
