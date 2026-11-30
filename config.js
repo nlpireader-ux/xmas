@@ -36,7 +36,7 @@ window.CONFIG = {
   platformName: '國資圖電子書服務平台',
 
   // 線上版（GitHub Pages）的網址，結尾要有 /；填了之後觸控機的借書 QR code 會經過 go.html 統計
-  siteUrl: '',
+  siteUrl: 'https://nlpireader-ux.github.io/xmas/',
 
   // 觸控機：多少秒沒人操作就回到開場畫面
   idleSeconds: 60,
