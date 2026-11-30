@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4">
-<title>耶誕閱讀樹｜國立公共資訊圖書館</title>
-<meta name="description" content="今年耶誕節，分享你的閱讀故事，一起來裝飾這棵耶誕樹！點開樹上的禮物和吊飾，看看其他讀者推薦的電子書。">
+<title>閱讀聖誕樹｜國立公共資訊圖書館</title>
+<meta name="description" content="今年聖誕節，分享你的閱讀故事，一起來裝飾這棵聖誕樹！點開樹上的禮物和吊飾，看看其他讀者推薦的電子書。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="國立公共資訊圖書館">
-<meta property="og:title" content="耶誕閱讀樹">
-<meta property="og:description" content="今年耶誕節，分享你的閱讀故事，一起來裝飾這棵耶誕樹！">
+<meta property="og:title" content="閱讀聖誕樹">
+<meta property="og:description" content="今年聖誕節，分享你的閱讀故事，一起來裝飾這棵聖誕樹！">
 <meta property="og:url" content="https://nlpireader-ux.github.io/xmas/">
 <meta property="og:image" content="https://nlpireader-ux.github.io/xmas/images/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="font-a/iansui.css">
-<script src="config.js?v=1130e"></script>
+<script src="config.js?v=1130v"></script>
 <script>/* no mailbox opening: hide it before anything is drawn, even while the backend data is still loading */
 {const c=window.CONFIG||{},h=document.documentElement.classList;if(c.showOpening===false)h.add('noopen');if(c.decor&&c.decor.garland===false)h.add('nogarland');if(c.bgImage&&/^images\/[\w.-]+\.(jpe?g|png|webp)$/i.test(c.bgImage))document.documentElement.style.setProperty('--bgimg',`url(${c.bgImage})`);const ti=(c.text||{}).titleImage;if(ti){const l=document.createElement('link');l.rel='preload';l.as='image';l.href=ti;document.head.appendChild(l)}}</script>
 <style>html.noopen #opening,html.nogarland #garland{display:none!important}html .give a.booklist,html.scroll .give a.booklist{min-height:2.6rem;padding:0 1.3rem;background:rgba(255,255,255,.92);color:var(--red);border:1.5px solid var(--red);box-shadow:none;animation:none;font-size:.98rem;text-shadow:none;border-radius:99px;display:inline-flex;align-items:center;text-decoration:none}
@@ -118,6 +118,8 @@ html.zooming #musicBtn{bottom:5rem}
 .give a{color:var(--onbg);text-shadow:0 0 .4rem rgba(255,255,255,.95);font-size:1rem;text-underline-offset:.2rem}
 .give .qrmini{display:flex;align-items:center;gap:.8rem;background:var(--cream);color:var(--dark);border-radius:1rem;padding:.45rem .9rem .45rem .45rem;font-size:.95rem}
 .give .qrmini .qr{width:4.4rem}
+.give .qrrow{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem}
+.give .qrrow .qrmini span{line-height:1.45;white-space:nowrap}
 .give .givenote{margin:.1rem 0 0;max-width:30em;font-size:.88rem;line-height:1.5;color:var(--onbg2);text-align:center;text-shadow:0 0 .4rem rgba(255,255,255,.95);text-wrap:pretty}
 @media(min-width:820px) and (min-aspect-ratio:5/4){html.scroll .give .givenote{text-align:left;max-width:24em}}
 .give .soon{color:var(--onbg2);font-size:.9rem}
@@ -278,7 +280,7 @@ html.nobanner #count{display:none}
 .give .community{font-size:.92rem;max-width:min(32em,94%)}
 .give .givenote{background:rgba(255,255,255,.6);border-radius:.8rem;padding:.25rem .8rem;text-shadow:none}
 html.kiosk .hero p#sub{max-width:92%}
-.hero .hint .hicon{display:inline-block;width:1.7em;height:1.7em;vertical-align:-.5em;margin:0 .1em;filter:drop-shadow(0 .1rem .15rem rgba(0,0,0,.25))}
+.hero .hint .hicon,.hero #sub .hicon{display:inline-block;width:1.7em;height:1.7em;vertical-align:-.5em;margin:0 .1em;filter:drop-shadow(0 .1rem .15rem rgba(0,0,0,.25))}
 .hero .hint{display:inline-block;margin:.6rem auto 0;padding:.35rem 1rem;border-radius:1.2rem;max-width:min(30em,94%);line-height:1.75;text-wrap:pretty;background:rgba(255,255,255,.78);color:var(--onbg);font-size:clamp(.9rem,2.6vw,1.05rem);text-shadow:none;box-shadow:0 .2rem .6rem rgba(31,58,92,.15)}
 @media(min-width:820px) and (min-aspect-ratio:5/4){
   html.scroll .app{grid-template-columns:minmax(17rem,30vw) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"hero scene" "give scene";column-gap:2vw;padding-top:4.4rem}
@@ -395,8 +397,8 @@ html.kiosk .mile .mi{width:2rem;height:2rem}
 <main class="app">
   <header class="top"><img id="logo" src="images/logo.png" alt="國立公共資訊圖書館"><button class="findbtn" id="findBtn" hidden></button></header>
   <section class="hero"><img class="garland" id="garland" alt="" hidden><h1 id="title"></h1><p id="sub"></p><p class="hint" id="hint" hidden></p></section>
-  <section class="scene" id="scene" aria-label="耶誕樹與樹下的禮物">
-    <button id="zoomBtn" type="button">🔍 放大耶誕樹</button>
+  <section class="scene" id="scene" aria-label="聖誕樹與樹下的禮物">
+    <button id="zoomBtn" type="button">🔍 放大聖誕樹</button>
     <div class="stage" id="stage">
       <div class="critters back" id="crittersBack"></div>
       <img class="tree" src="images/tree.png" alt="">
@@ -527,7 +529,7 @@ const latest=gifts.reduce((m,g)=>g.date>m?g.date:m,'');
 const byId=id=>ALL.find(g=>g.id===id);
 const TH=(DATA.thanks||[]).filter(t=>t.id&&(!t.date||t.date<=TODAY));
 const thLatest=TH.reduce((m,t)=>t.date>m?t.date:m,'');
-const ON=Object.assign({names:['鈴鐺','星星','薑餅人','拐杖糖','聖誕襪','雪花'],secretNames:['向日葵倉鼠','耶誕帽倉鼠','松果倉鼠','圍巾垂耳兔','胡蘿蔔兔','三花貓','暹羅貓','橘貓','虎斑貓','俄羅斯藍貓','英國短毛貓','子彈列車','紅白特快車','阿里山小火車','捷運列車','輕軌列車','綠白區間車','柴犬','貴賓狗','邊境牧羊犬','柯基','哈士奇','黃金獵犬','國資圖徽章']},C.ornaments||{});
+const ON=Object.assign({names:['鈴鐺','星星','薑餅人','拐杖糖','聖誕襪','雪花'],secretNames:['向日葵倉鼠','聖誕帽倉鼠','松果倉鼠','圍巾垂耳兔','胡蘿蔔兔','三花貓','暹羅貓','橘貓','虎斑貓','俄羅斯藍貓','英國短毛貓','子彈列車','紅白特快車','阿里山小火車','捷運列車','輕軌列車','綠白區間車','柴犬','貴賓狗','邊境牧羊犬','柯基','哈士奇','黃金獵犬','國資圖徽章']},C.ornaments||{});
 // hidden badges: the backend gives each person consecutive numbers, so their badges differ one after another; adding a name in config.secretNames (and its image) adds a badge
 const SK=t=>((Math.max(1,+t.secret||1)-1)%Math.max(1,ON.secretNames.length))+1;
 const ornImg=t=>t.tier===3&&t.secret?`images/orn-secret-${SK(t)}.png`:`images/orn-${t.style||1}.png`;
@@ -552,7 +554,10 @@ const qrSvg=url=>{try{const q=qrcode(0,'M');q.addData(url);q.make();return q.cre
 
 // ---------- text ----------
 // with a title picture, the text title is only a fallback if the picture fails, so it never flashes while the picture loads
-if(T.titleImage){const im=new Image();im.className='timg';im.alt=T.title||'';im.onload=()=>{$('title').textContent='';$('title').appendChild(im)};im.onerror=()=>{$('title').textContent=T.title};im.src=T.titleImage}else $('title').textContent=T.title;$('sub').textContent=T.subtitle;if(T.hint&&!KIOSK){$('hint').innerHTML=esc(T.hint).replace('{gift}','<img class="hicon" src="images/gift-1.png" alt="禮物">').replace('{orn}','<img class="hicon" src="images/orn-1.png" alt="裝飾">');$('hint').hidden=false}$('sub').hidden=!T.subtitle;
+if(T.titleImage){const im=new Image();im.className='timg';im.alt=T.title||'';im.onload=()=>{$('title').textContent='';$('title').appendChild(im)};im.onerror=()=>{$('title').textContent=T.title};im.src=T.titleImage}else $('title').textContent=T.title;{const hintHtml=()=>esc(T.hint).replace('{gift}','<img class="hicon" src="images/gift-1.png" alt="禮物">').replace('{orn}','<img class="hicon" src="images/orn-1.png" alt="裝飾">');
+ // kiosks: the line under the title tells people what to touch (the hint) instead of the subtitle; config.kioskSubtitle:'hint' (default) or 'subtitle'
+ if(KIOSK&&T.hint&&C.kioskSubtitle!=='subtitle'){$('sub').innerHTML=hintHtml();$('sub').hidden=false}
+ else{$('sub').textContent=T.subtitle;$('sub').hidden=!T.subtitle;if(T.hint&&!KIOSK){$('hint').innerHTML=hintHtml();$('hint').hidden=false}}}
 $('mOpen').textContent=T.open;$('mNext').textContent=T.another;
 if(C.previewDate){$('badge').style.display='block';$('badge').textContent='預覽模式：'+(+C.previewDate.slice(5,7))+'/'+(+C.previewDate.slice(8,10))+(KIOSK?'・機台 '+MACHINE:'')}
 
@@ -707,7 +712,7 @@ const give=()=>{
     com=ppl?`<div class="community">${esc(tpl(T.community,{p:'\u0000'})).replace('\u0000',`<b>${ppl}</b>`)}</div>`:'';
   if(!C.formUrl){$('give').innerHTML=com+(T.giveSoon?`<span class="soon">${esc(T.giveSoon)}</span>`:'');return}
   $('give').innerHTML=com+(window.mileHtml?mileHtml():'')+(KIOSK
-    ?`<div class="qrmini"><div class="qr">${qrSvg(C.formUrl)}</div><span>${esc(T.giveKiosk)}</span></div>`
+    ?`<div class="qrrow"><div class="qrmini"><div class="qr">${qrSvg(C.formUrl)}</div><span>${esc(T.giveKiosk).replace('：','：<br>')}</span></div>${C.siteUrl&&T.siteKiosk?`<div class="qrmini"><div class="qr">${qrSvg(C.siteUrl)}</div><span>${esc(T.siteKiosk).replace('：','：<br>')}</span></div>`:''}</div>`
     :`<a href="go.html?to=give" target="_blank" rel="noopener">${esc(T.giveWeb)}</a>`+(Array.isArray(C.booklist)&&C.booklist.length&&T.booklistLink?`<a class="booklist" href="books.html">${esc(T.booklistLink)}</a>`:''))+((KIOSK?T.giveNoteKiosk:T.giveNote)?`<p class="givenote">${esc(KIOSK?T.giveNoteKiosk:T.giveNote)}</p>`:'');
   if(!KIOSK&&window.setCta)setCta();
 };
@@ -786,10 +791,10 @@ if(SCROLL){const sc=$('scene'),home=sc.parentNode,next=sc.nextSibling;
   // milestone strip: unlocked friends in colour, the rest as silhouettes (or "?" until their picture arrives)
   const pct=next?Math.round((total-(got.length?got[got.length-1].at:0))/(next.at-(got.length?got[got.length-1].at:0))*100):100;
   const ic=c=>{const on=total>=c.at;return c.img?`<span class="mi${on?' on':''}" title="${on?esc(c.name||''):'？'}"><img src="${esc(c.img)}" alt="${on?esc(c.name||''):'還沒出現的朋友'}"></span>`:`<span class="mi q${on?' on':''}">?</span>`};
-  window.mileHtml=()=>`<div class="mile"><div class="mrow">${CR.map(ic).join('')}</div>${next?`<div class="mbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(4,pct)}%"></i></div><p>${esc(tpl(T.mileNext||'再 {n} 次分享或回應，下一位朋友就會來到耶誕樹！',{n:next.at-total}))}</p>`:`<p>${esc(T.mileDone||'所有耶誕朋友都來到耶誕樹了！')}</p>`}</div>`;
+  window.mileHtml=()=>`<div class="mile"><div class="mrow">${CR.map(ic).join('')}</div>${next?`<div class="mbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(4,pct)}%"></i></div><p>${esc(tpl(T.mileNext||'再 {n} 次分享或回應，下一位朋友就會來到聖誕樹！',{n:next.at-total}))}</p>`:`<p>${esc(T.mileDone||'所有聖誕朋友都來到聖誕樹了！')}</p>`}</div>`;
   // a friend arrived since this browser's last visit: say hello once
   if(!KIOSK){const k='xmasbb_critters',prev=store.get(k,null);store.set(k,got.length);
-    if(prev!=null&&got.length>prev&&shown.length){const c=got[got.length-1];if(c.img){const t=document.createElement('div');t.className='hello';t.innerHTML=`<img src="${esc(c.img)}" alt=""><span>${esc(tpl(T.mileHello||'{name} 來到耶誕樹了！',{name:c.name||'新朋友'}))}</span>`;document.body.appendChild(t);setTimeout(()=>t.classList.add('out'),4200);setTimeout(()=>t.remove(),5000)}}}
+    if(prev!=null&&got.length>prev&&shown.length){const c=got[got.length-1];if(c.img){const t=document.createElement('div');t.className='hello';t.innerHTML=`<img src="${esc(c.img)}" alt=""><span>${esc(tpl(T.mileHello||'{name} 來到聖誕樹了！',{name:c.name||'新朋友'}))}</span>`;document.body.appendChild(t);setTimeout(()=>t.classList.add('out'),4200);setTimeout(()=>t.remove(),5000)}}}
  }}
 
 // ---------- a random gift (box or tree ornament) wiggles and shows who it is for; tapping the bubble opens it ----------
@@ -1026,7 +1031,7 @@ const openTune=()=>{let el=$('tune');if(!el){el=document.createElement('div');el
   `<div class="row"><button class="btn" data-t="dl">下載 config.js</button><button class="btn ghost" data-t="cp">複製設定</button><button class="btn ghost" data-t="reset">重設</button></div><p class="note" id="tmsg"></p>`;
 };
 const cfgText=()=>{const o=JSON.parse(JSON.stringify(C));o.layout=Object.assign({},LY);o.mailbox=Object.assign({},MB);const d=new Date(),p2=n=>String(n).padStart(2,'0');
-  return `// ============================================================\n// 耶誕閱讀樹：活動設定（版面調整於 ${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}）\n// 建議用 tools/settings.html 改文字、用活動頁的「版面調整」改位置；用記事本改時存檔請選 UTF-8\n// ============================================================\nwindow.CONFIG = ${JSON.stringify(o,null,2)};\n`};
+  return `// ============================================================\n// 閱讀聖誕樹：活動設定（版面調整於 ${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}）\n// 建議用 tools/settings.html 改文字、用活動頁的「版面調整」改位置；用記事本改時存檔請選 UTF-8\n// ============================================================\nwindow.CONFIG = ${JSON.stringify(o,null,2)};\n`};
 const showMB=on=>{tuneMB=on;const o=$('opening');if(on){o.classList.remove('out');o.classList.add('tuning');$('mbox').classList.add('open');$('mbox').classList.remove('out')}else{o.classList.add('out');o.classList.remove('tuning')}};
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k||!e.target.closest('#tune'))return;const v=+e.target.value,t=TUNE.find(x=>x[0]===k);
   if(k==='hingeY')MB.doorHinge='50% '+v+'%';else t[6][k]=v;$('tv_'+k).textContent=v+t[5];applyVars();applyMB();fit();if(k.startsWith('orn'))orns()});

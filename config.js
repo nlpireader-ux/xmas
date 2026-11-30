@@ -1,5 +1,5 @@
 // ============================================================
-// 耶誕閱讀樹：活動設定
+// 閱讀聖誕樹：活動設定
 // 建議用 tools/settings.html（文案設定工具）修改後下載；也可以用記事本直接改，存檔時請選 UTF-8
 // 只改引號 '...' 裡面的文字，其他符號請不要動
 // ============================================================
@@ -89,8 +89,8 @@ window.CONFIG = {
   // 讀者第一次點畫面時開始播放，左下角 🎵 可開關；kiosk:false＝觸控機不播放；volume 0～1
   music: { on: true, kiosk: false, volume: 0.16 },
   sound: { on: true, volume: 0.45 },
-  // 開場信箱動畫：false＝不顯示，直接看到耶誕樹
-  // 隨著分享＋回應累積，一位位來到耶誕樹旁的朋友；圖放 images/creature-N.png（透明背景），還沒給圖的會顯示「?」
+  // 開場信箱動畫：false＝不顯示，直接看到聖誕樹
+  // 隨著分享＋回應累積，一位位來到聖誕樹旁的朋友；圖放 images/creature-N.png（透明背景），還沒給圖的會顯示「?」
   // 每隻的位置：x＝離樹中心幾個樹寬（負數在左）；on:'ground'（y＝禮物堆高度的比例）或 'tree'（y＝樹高的比例）
   // size＝寬度（樹寬的比例），或 h＝身高（樹高的比例）；layer:'back' 站在樹後面；flip:true 左右翻轉
   // xPhone／hPhone／layerPhone：只在手機上用的位置、大小、前後（手機上樹幾乎占滿寬度，站樹後會被擋住）
@@ -111,7 +111,7 @@ window.CONFIG = {
   fxLevels: [1, 3, 5, 8],
   // 禮物冒出「送給＿的你」泡泡的間隔（秒）；false 關閉
   bubbles: true, bubbleEvery: 2.6,
-  // 背景偶爾飛過流星或耶誕老人雪橇（平均間隔秒數、雪橇出現機率）；圖可換成 images/ 裡的其他圖
+  // 背景偶爾飛過流星或聖誕老人雪橇（平均間隔秒數、雪橇出現機率）；圖可換成 images/ 裡的其他圖
   skyShow: true, skyEvery: 9, santaChance: 0.25, santaImage: 'images/santa.svg',
   bgImage: 'images/bg-4.jpg',
   // 飄落的雪花圖有幾張：images/snow-1.png ~ snow-N.png
@@ -121,16 +121,16 @@ window.CONFIG = {
   // 拆禮物的特效：彩帶數量（0 = 不要彩帶）、彩帶圖片有幾種（images/confetti-1.png ~ confetti-N.png）
   effects: { confettiCount: 40, confettiImages: 5 },
 
-  // 樹頂星星的位置：從耶誕樹圖片頂端往下算，佔樹高的百分比（預設 8，對準樹尖）
+  // 樹頂星星的位置：從聖誕樹圖片頂端往下算，佔樹高的百分比（預設 8，對準樹尖）
   starTop: 1,
   starLeft: 50,
 
   // 畫面上的文字
   text: {
     // 標題改用設計好的圖片（透明背景 PNG）；留空 '' 就改顯示下面的 title 文字
-    titleImage: 'images/title-2.png',
-    title: '耶誕快樂！',
-    subtitle: '今年耶誕節，分享你的閱讀故事，一起來裝飾這棵耶誕樹！',
+    titleImage: 'images/title-3.png',
+    title: '聖誕快樂！',
+    subtitle: '今年聖誕節，分享你的閱讀故事，一起來裝飾這棵聖誕樹！',
     // {gift} 和 {orn} 會換成小小的禮物圖和裝飾圖
     hint: '點禮物{gift}或吊飾{orn}，看看其他人留的閱讀故事。',
     counter: '份禮物等著被打開',
@@ -147,10 +147,11 @@ window.CONFIG = {
     relaySoon: '回應表單即將開放',
     booklistLink: '沒想法？看看館員推薦的電子書',
     booklistShort: '推薦書單',   // 手機下方浮動按鈕上的短字
-    giveWeb: '我想裝飾耶誕樹',
-    giveKiosk: '用手機掃描：我想裝飾耶誕樹',
-    giveNote: '送出後，耶誕工廠需要一些工作天包裝禮物、掛上裝飾。記得把這個頁面加入書籤，之後回來樹下找找你的禮物！',
-    giveNoteKiosk: '送出後，耶誕工廠需要一些工作天包裝禮物、掛上裝飾，之後再回來樹下找找你的禮物！',
+    giveWeb: '我想裝飾聖誕樹',
+    giveKiosk: '用手機掃描：我想裝飾聖誕樹',
+    siteKiosk: '用手機掃描：把聖誕樹帶著走',   // 觸控機第二個 QR code，連到線上網站（siteUrl）；清空就不顯示
+    giveNote: '送出後，聖誕工廠需要一些工作天包裝禮物、掛上裝飾。記得把這個頁面加入書籤，之後回來樹下找找你的禮物！',
+    giveNoteKiosk: '送出後，聖誕工廠需要一些工作天包裝禮物、掛上裝飾，之後再回來樹下找找你的禮物！',
     giveSoon: '送禮表單即將開放',
     // 以下是回禮與裝飾相關文字；{ } 裡的字會自動換成數字或名稱，請保留
     gotThanks: '已有 {n} 位讀者回應',
@@ -159,11 +160,11 @@ window.CONFIG = {
     goGift: '去看看這份禮物',
     shiny: '閃亮版',
     secret: '隱藏版',
-    community: '共 {p} 位讀者裝飾了耶誕樹',
+    community: '共 {p} 位讀者裝飾了聖誕樹',
     communitySecret: '・{s} 位讀者解鎖了隱藏版',
-    mileNext: '再 {n} 次分享或回應，下一位朋友就會來到耶誕樹！',
-    mileDone: '所有耶誕朋友都來到耶誕樹了！',
-    mileHello: '{name} 來到耶誕樹了！',
+    mileNext: '再 {n} 次分享或回應，下一位朋友就會來到聖誕樹！',
+    mileDone: '所有聖誕朋友都來到聖誕樹了！',
+    mileHello: '{name} 來到聖誕樹了！',
     respTitle: '讀者的回應（{n}）',
     findMine: '找我的禮物和裝飾',
     findTitle: '輸入你填表單時用的 Email',
@@ -171,7 +172,7 @@ window.CONFIG = {
     findWait: '查詢中…',
     findFail: '現在查不到，請稍後再試一次。',
     findBadMail: '請輸入正確的 Email',
-    findNone: '還沒有找到這個 Email 的禮物或回應；新的回覆要等耶誕工廠包裝好才會出現。',
+    findNone: '還沒有找到這個 Email 的禮物或回應；新的回覆要等聖誕工廠包裝好才會出現。',
     findSum: '你分享了 {g} 個閱讀故事（共收到 {n} 個回應），也回應了 {o} 個故事。',
     findSumGift: '你分享了 {g} 個閱讀故事（共收到 {n} 個回應）。',
     findSumOrn: '你回應了 {o} 個閱讀故事。',
@@ -196,7 +197,7 @@ window.CONFIG = {
   // 新增隱藏吊飾：把圖存成 images/orn-secret-6.png、7…，再在 secretNames 後面加上名字即可
   ornaments: {
     names: ['鈴鐺', '星星', '薑餅人', '拐杖糖', '聖誕襪', '雪花'],
-    secretNames: ['向日葵倉鼠', '耶誕帽倉鼠', '松果倉鼠', '圍巾垂耳兔', '胡蘿蔔兔',
+    secretNames: ['向日葵倉鼠', '聖誕帽倉鼠', '松果倉鼠', '圍巾垂耳兔', '胡蘿蔔兔',
       '三花貓', '暹羅貓', '橘貓', '虎斑貓', '俄羅斯藍貓', '英國短毛貓', '子彈列車', '紅白特快車', '阿里山小火車', '捷運列車', '輕軌列車', '綠白區間車', '柴犬', '貴賓狗', '邊境牧羊犬', '柯基', '哈士奇', '黃金獵犬', '國資圖徽章']
   }
 };
