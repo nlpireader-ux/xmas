@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4">
 <title>耶誕盲盒書</title>
 <link rel="stylesheet" href="font-a/iansui.css">
-<script src="config.js"></script>
+<script src="config.js?v=1130e"></script>
 <script>/* no mailbox opening: hide it before anything is drawn, even while the backend data is still loading */
 {const c=window.CONFIG||{},h=document.documentElement.classList;if(c.showOpening===false)h.add('noopen');if(c.decor&&c.decor.garland===false)h.add('nogarland')}</script>
 <style>html.noopen #opening,html.nogarland #garland{display:none!important}</style>
@@ -412,7 +412,6 @@ html.kiosk .mile .mi{width:2rem;height:2rem}
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mTo">
   <div class="modal giftcard">
     <button class="x" data-close="ov" aria-label="關閉">×</button>
-    <button class="snd" id="sndBtn" type="button" aria-label="音效開關"></button>
     <div class="giftwrap" id="mWrap"><img class="burst" src="images/burst.png" alt=""><div class="gbox wob" id="mGift"><img id="mBody" alt=""><img class="lid" id="mLid" alt=""><img class="opn" id="mOpn" alt="" hidden></div></div>
     <div class="tags" id="mTags"></div>
     <h2 class="to" id="mTo" style="margin-top:.5rem"></h2>
@@ -809,7 +808,8 @@ let cur=null,seen=new Set();
 
 // ---------- sounds: soft chimes made in the browser (no audio files needed); config.sound {on, volume}; files can replace them ----------
 const SND=Object.assign({on:true,volume:.45,tap:'',open:''},C.sound||{});
-let actx=null,muted=(()=>{try{return localStorage.getItem('xmasbb_mute')==='1'}catch(e){return false}})();
+// one switch for all sound: when the reader turns the background music off, the effects go quiet too
+let actx=null,muted=(()=>{try{return localStorage.getItem('xmasbb_music')==='0'}catch(e){return false}})();
 // iPhone: play web sounds even when the ring/silent switch is on silent (iOS 17+), like a music app
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const ac=()=>{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;actx=new A()}if(actx.state!=='running')actx.resume().catch(()=>{});return actx};
@@ -829,8 +829,6 @@ const fileSnd=u=>{try{const au=new Audio(u);au.volume=Math.min(1,SND.volume*1.6)
 const sfx=k=>{if(!SND.on||muted||RM)return;if(SND[k]&&fileSnd(SND[k]))return;const a=ac();if(!a)return;const t=a.currentTime+.02;
   if(k==='tap'){bell(t,1318.5,.6,.35);bell(t+.08,1975.5,.7,.22)}                       // a soft two-note "ding"
   if(k==='open'){rustle(t,.35);[1046.5,1318.5,1568,2093,2637].forEach((f,i)=>bell(t+.38+i*.075,f,1.1,.3))}};   // paper rustle, then a sparkle arpeggio
-const sndIcon=()=>{const b=$('sndBtn');if(!b)return;b.hidden=!SND.on;b.textContent=muted?'🔇':'🔊';b.title=muted?'開啟音效':'關閉音效'};sndIcon();
-$('sndBtn').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('xmasbb_mute',muted?'1':'0')}catch(e){}sndIcon();if(!muted)sfx('tap')});
 
 // ---------- background music: a calm original piece (written for this page, so no copyright issues), played by the browser itself ----------
 // soft piano-like arpeggios over a warm pad; browsers only allow sound after the reader touches the page, so it starts on the first tap;
@@ -863,7 +861,7 @@ $('sndBtn').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem(
   const start=()=>{const a=ac();if(!a||playing)return;if(!bus){bus=a.createGain();bus.connect(a.destination)}
     bus.gain.cancelScheduledValues(a.currentTime);bus.gain.setValueAtTime(0,a.currentTime);bus.gain.linearRampToValueAtTime(MU.volume,a.currentTime+2);playing=true;icon();loop()};
   const stop=()=>{playing=false;clearTimeout(timer);if(bus&&actx){bus.gain.cancelScheduledValues(actx.currentTime);bus.gain.setValueAtTime(bus.gain.value,actx.currentTime);bus.gain.linearRampToValueAtTime(0,actx.currentTime+.6)}icon()};
-  btn.addEventListener('click',e=>{e.stopPropagation();mOff=playing;try{localStorage.setItem('xmasbb_music',playing?'0':'1')}catch(x){}playing?stop():start()});
+  btn.addEventListener('click',e=>{e.stopPropagation();mOff=playing;muted=mOff;try{localStorage.setItem('xmasbb_music',playing?'0':'1')}catch(x){}playing?stop():start()});
   // start on the first finished tap/click (Safari needs touchend/click); keep listening until the sound system is really running
   const first=e=>{if(mOff||playing||(e&&e.target&&btn.contains(e.target)))return;const a=ac();if(!a)return;if(a.state==='running')start();else a.resume().then(()=>{if(!mOff&&!playing)start()}).catch(()=>{})};
   ['touchend','click','keydown'].forEach(ev=>addEventListener(ev,first,{capture:true,passive:true}));
@@ -877,7 +875,7 @@ const openGift=id=>{
   else $('mGift').classList.remove('ornmode');
   $('mTags').innerHTML='';$('mTags').hidden=true;
   const bare=t=>String(t||'').trim().replace(/^[「『"“'‘]+|[」』"”'’]+$/g,'').trim();
-  $('mTo').innerHTML=`送給<span class="wavy">${esc(bare(g.to))}的你</span>：`;$('mMsg').textContent=`「${bare(g.msg)}」`;$('mMeta').textContent=`來自 ${g.from}`+(g.n?`・${tpl(T.gotThanks,{n:g.n})}`:'');
+  $('mTo').innerHTML=`送給<span class="wavy">${esc(bare(g.to))}的你</span>：`;$('mMsg').textContent=`${T.openGet||'打開它，你會得到'}「${bare(g.msg).replace(/^打開它[，,]?\s*你會得到[：:\s]*/,'')}」`;$('mMeta').textContent=`來自 ${g.from}`+(g.n?`・${tpl(T.gotThanks,{n:g.n})}`:'');
   // every response to this story, newest first, each with the ornament its writer hung
   {const R=thFor(g.id).slice().sort((a,b)=>b.date.localeCompare(a.date));
    $('mThx').innerHTML=R.length?`<h4>${esc(tpl(T.respTitle||'讀者的回應（{n}）',{n:R.length}))}</h4><ul>${R.map(t=>`<li><img src="${ornImg(t)}" alt=""><div><q>${esc(t.msg)}</q><small>— ${esc(t.from)}</small></div></li>`).join('')}</ul>`:'';

@@ -81,8 +81,8 @@ window.CONFIG = {
     { name: '秋葉鼯鼠', img: 'images/creature-2.png', move: 'fly', size: 0.34 },
     { name: '莓果貓頭鷹', img: 'images/creature-3.png', move: 'tilt', x: 0.14, y: 0.82, h: 0.24, on: 'tree' },
     { name: '綠葉小鹿', img: 'images/creature-4.png', move: 'nod', x: 0.72, y: 0, h: 0.7, on: 'ground', layer: 'back', xPhone: 0.55, hPhone: 0.6 },
-    { name: '曉書', img: 'images/creature-5.png', move: 'breathe', x: 0.46, y: 0, h: 0.85, on: 'ground', layer: 'back', xPhone: 0.62, hPhone: 0.85 },
-    { name: '文青墨痕', img: 'images/creature-6.png', move: 'breathe', x: -0.47, y: 0, h: 0.85, on: 'ground', layer: 'back', xPhone: -0.72, hPhone: 0.85 }
+    { name: '曉書', img: 'images/creature-5.png?v=1130', move: 'breathe', x: 0.46, y: 0, h: 0.85, on: 'ground', layer: 'back', xPhone: 0.62, hPhone: 0.85 },
+    { name: '文青墨痕', img: 'images/creature-6.png?v=1130', move: 'breathe', x: -0.47, y: 0, h: 0.85, on: 'ground', layer: 'back', xPhone: -0.72, hPhone: 0.85 }
   ],
   showOpening: false,
   // 回應是否也在樹上掛一個吊飾；false＝回應只出現在被回應的禮物裡
