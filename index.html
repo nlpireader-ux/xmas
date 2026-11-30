@@ -975,7 +975,7 @@ const panel=()=>{
   <table><tr><th></th><th class="n">今天</th><th class="n">累計</th></tr>${acts.map(a=>`<tr><td>${names[a]}</td><td class="n">${td[a]||0}</td><td class="n">${cnt[a]||0}</td></tr>`).join('')}</table>
   <p style="margin:.4rem 0">共 ${L.length} 筆紀錄${L.length?`，${esc(L[0][1])} 到 ${esc(L[L.length-1][1])}`:''}</p>
   ${top.length?`<table><tr><th>最常被拆開</th><th class="n">次</th></tr>${top.map(([id,n])=>{const g=byId(id);return `<tr><td>${esc(id)} ${g?esc(g.t):''}</td><td class="n">${n}</td></tr>`}).join('')}</table>`:''}
-  <p style="font-size:.85rem;color:#5b6b63">禮物資料：${ALL.length} 份（${window.DATA_SRC==='live'?'<b style="color:#1f5a3e">後台即時資料</b>':'本機檔案 '+esc(window.GIFTS_UPDATED||'')}），今天顯示 ${gifts.length} 份。${C.previewDate?'<span class="warn">預覽模式開啟中（'+esc(C.previewDate)+'）</span>':''}</p>
+  <p style="font-size:.85rem;color:#5b6b63">禮物資料：${ALL.length} 份（${window.DATA_SRC==='live'?'<b style="color:#1f5a3e">後台即時資料</b>':window.DATA_SRC==='cache'?'上次成功讀到的後台資料（這次後台沒回應）':'本機檔案 '+esc(window.GIFTS_UPDATED||'')}），今天顯示 ${gifts.length} 份。${C.previewDate?'<span class="warn">預覽模式開啟中（'+esc(C.previewDate)+'）</span>':''}</p>
   <div class="row" style="justify-content:flex-start;margin-top:.8rem"><button class="btn" data-a="export">匯出紀錄 CSV</button><button class="btn ghost" data-a="tune">版面調整</button><button class="btn ghost" data-a="clear">${clearArm>Date.now()?'再按一次確認清除':'清除紀錄'}</button></div>`;
 };
 $('adm').addEventListener('click',e=>{
@@ -1035,14 +1035,17 @@ pile();give();orns();if(window.placeCritters)requestAnimationFrame(placeCritters
 {
 const C=window.CONFIG||{},local={gifts:window.GIFTS||[],thanks:window.THANKS||[],stats:window.STATS||{}};
 let kiosk=null;try{kiosk=new URLSearchParams(location.search).get('kiosk')||localStorage.getItem('xmasbb_machine')}catch(e){}
-// kiosks try the backend too (config.kioskLive); if it can't be reached they use data/gifts.js and skip trying for 10 minutes
+// kiosks try the backend too (config.kioskLive); every good answer is kept in this browser, so if the backend is slow or
+// unreachable the page shows the last data it got (not an empty tree), and a kiosk waits 2 minutes before trying again
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const tryLive=C.apiUrl&&window.fetch&&(!kiosk||(C.kioskLive!==false&&Date.now()-(+ls.get('xmasbb_live_fail')||0)>600000));
-const useLocal=()=>{window.DATA_SRC='local';if(kiosk&&tryLive)ls.set('xmasbb_live_fail',String(Date.now()));BOOT(local)};
+const cached=()=>{try{const d=JSON.parse(ls.get('xmasbb_live_cache')||'null');return d&&Array.isArray(d.gifts)?d:null}catch(e){return null}};
+const tryLive=C.apiUrl&&window.fetch&&(!kiosk||(C.kioskLive!==false&&Date.now()-(+ls.get('xmasbb_live_fail')||0)>120000));
+const fallback=()=>{const c=cached();if(c&&(c.gifts.length||!local.gifts.length)){window.DATA_SRC='cache';BOOT({gifts:c.gifts,thanks:c.thanks||[],stats:c.stats||{}})}else{window.DATA_SRC='local';BOOT(local)}};
+const useLocal=()=>{if(kiosk&&tryLive)ls.set('xmasbb_live_fail',String(Date.now()));fallback()};
 if(tryLive){
-  const ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),kiosk?4000:6000);
-  fetch(C.apiUrl,ctl?{signal:ctl.signal}:{}).then(r=>r.json()).then(d=>{clearTimeout(to);if(d&&d.ok&&Array.isArray(d.gifts)){window.DATA_SRC='live';BOOT({gifts:d.gifts,thanks:d.thanks||[],stats:d.stats||{}})}else useLocal()}).catch(()=>{clearTimeout(to);useLocal()});
-}else{window.DATA_SRC='local';BOOT(local)}
+  const ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),kiosk?15000:10000);
+  fetch(C.apiUrl,ctl?{signal:ctl.signal}:{}).then(r=>r.json()).then(d=>{clearTimeout(to);if(d&&d.ok&&Array.isArray(d.gifts)){window.DATA_SRC='live';const v={gifts:d.gifts,thanks:d.thanks||[],stats:d.stats||{}};ls.set('xmasbb_live_cache',JSON.stringify(v));ls.set('xmasbb_live_fail','0');BOOT(v)}else useLocal()}).catch(()=>{clearTimeout(to);useLocal()});
+}else fallback()
 }
 </script>
 </body>
