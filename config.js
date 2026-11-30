@@ -73,15 +73,16 @@ window.CONFIG = {
   // 隨著分享＋回應累積，一位位來到耶誕樹旁的朋友；圖放 images/creature-N.png（透明背景），還沒給圖的會顯示「?」
   // 每隻的位置：x＝離樹中心幾個樹寬（負數在左）；on:'ground'（y＝禮物堆高度的比例）或 'tree'（y＝樹高的比例）
   // size＝寬度（樹寬的比例），或 h＝身高（樹高的比例）；layer:'back' 站在樹後面；flip:true 左右翻轉
+  // xPhone／hPhone／layerPhone：只在手機上用的位置、大小、前後（手機上樹幾乎占滿寬度，站樹後會被擋住）
   // move：hop 跳、fly 在畫面上交叉滑翔、tilt 歪頭、nod 低頭、sway 左右搖晃、breathe 呼吸
   creatureAt: [10, 30, 60, 100, 150, 200],
   creatures: [
     { name: '花冠紙兔', img: 'images/creature-1.png', move: 'hop', x: -0.5, y: 0.12, size: 0.26, on: 'ground' },
     { name: '秋葉鼯鼠', img: 'images/creature-2.png', move: 'fly', size: 0.34 },
     { name: '莓果貓頭鷹', img: 'images/creature-3.png', move: 'tilt', x: 0.14, y: 0.82, h: 0.24, on: 'tree' },
-    { name: '綠葉小鹿', img: 'images/creature-4.png', move: 'nod', x: 0.72, y: 0, h: 0.7, on: 'ground', layer: 'back' },
-    { name: '曉書', img: 'images/creature-5.png', move: 'breathe', x: 0.46, y: 0, h: 0.8, on: 'ground', layer: 'back' },
-    { name: '文青墨痕', img: 'images/creature-6.png', move: 'breathe', x: -0.47, y: 0, h: 0.8, on: 'ground', layer: 'back', flip: true }
+    { name: '綠葉小鹿', img: 'images/creature-4.png', move: 'nod', x: 0.72, y: 0, h: 0.7, on: 'ground', layer: 'back', xPhone: 0.55, hPhone: 0.6 },
+    { name: '曉書', img: 'images/creature-5.png', move: 'breathe', x: 0.46, y: 0, h: 0.85, on: 'ground', layer: 'back', xPhone: 0.62, hPhone: 0.85 },
+    { name: '文青墨痕', img: 'images/creature-6.png', move: 'breathe', x: -0.47, y: 0, h: 0.85, on: 'ground', layer: 'back', xPhone: -0.72, hPhone: 0.85 }
   ],
   showOpening: false,
   // 回應是否也在樹上掛一個吊飾；false＝回應只出現在被回應的禮物裡

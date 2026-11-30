@@ -571,7 +571,7 @@ const fit=()=>{const sc=$('scene'),W=sc.clientWidth;let H=sc.clientHeight;if(!W|
     tws=ZOOM?W*.9:SCROLL?Math.max(160,Math.min(W*(wide?.74:.96),wide?760:640,VH()*(wide?1.1:.95)/kH,fitPile)*LY.treeScale/100):0,u=SCROLL?tws/1.15:Math.max(80,Math.min(W*.95,H/(1.15*br+.19+tr0*(1-SK)+SH)));
   const bw=Math.min(W*.92,u*1.15)*BSC(),bh=bw*br,gap=Math.max(4,bh*.06),lift=bh+gap;
   const base=lift+u*.19*ps+u*LY.treeLift/100,tw=SCROLL?tws:Math.max(60,Math.min(u*LY.treeScale/100*(1.15),W*.98,(H-base)/(tr0*(1-SK)+SH))),th=tw*tr0,tb=base-th*SK;
-  if(SCROLL){H=Math.ceil(tb+th+tw*SH+6);sc.style.height=H+'px'}
+  if(SCROLL){H=Math.ceil(tb+th+tw*SH+6);sc.style.height=H+'px';sc.style.marginBottom=Math.max(0,Math.ceil(-tb)+6)+'px'}  // the trunk and pine cones hang below the scene: keep the text under them clear
   const pw=Math.min(W,u*1.45*ps),ph=u*.5*ps,sw=tw*.18,ST=C.starTop/100;
   const tr=$('stage').querySelector('.tree');tr.style.width=tw+'px';tr.style.bottom=tb+'px';
   const p=$('pile');p.style.width=pw+'px';p.style.height=ph+'px';p.style.bottom=lift+'px';
@@ -721,8 +721,10 @@ if(SCROLL){const sc=$('scene'),home=sc.parentNode,next=sc.nextSibling;
   // on:'ground' (y = share of the gift pile's height) or 'tree' (y = share of the tree's height);
   // size = width in tree widths, or h = height as a share of the tree's height; layer:'back' stands behind the tree;
   // move:'fly' glides across the whole scene in an X
-  const DEF=[{x:-.5,y:.12,size:.26,on:'ground'},{move:'fly',size:.34},{x:.14,y:.82,h:.24,on:'tree'},{x:.72,y:0,h:.7,on:'ground',layer:'back'},{x:.46,y:0,h:.8,on:'ground',layer:'back'},{x:-.47,y:0,h:.8,on:'ground',layer:'back',flip:true}];
-  const P=shown.map(c=>Object.assign({},DEF[CR.indexOf(c)]||DEF[0],c));
+  const DEF=[{x:-.5,y:.12,size:.26,on:'ground'},{move:'fly',size:.34},{x:.14,y:.82,h:.24,on:'tree'},{x:.72,y:0,h:.7,on:'ground',layer:'back'},{x:.46,y:0,h:.85,on:'ground',layer:'back'},{x:-.47,y:0,h:.85,on:'ground',layer:'back'}];
+  // phones (narrow screens): a creature may use its own phone settings — xPhone, yPhone, hPhone, layerPhone — because the tree fills the width there
+  const PH=!KIOSK&&innerWidth<560;
+  const P=shown.map(c=>{const o=Object.assign({},DEF[CR.indexOf(c)]||DEF[0],c);if(PH){if(c.layerPhone)o.layer=c.layerPhone;if(c.hPhone){o.h=c.hPhone;o.exact=true}if(c.yPhone!=null)o.y=c.yPhone}return o});
   const mk=(c,i)=>`<img class="critter m-${esc(c.move||'breathe')}${c.flip?' flip':''}" data-n="${i}" src="${esc(c.img)}" alt="${esc(c.name||'')}" style="animation-delay:${(i*.7).toFixed(1)}s;z-index:${20-i}">`;
   $('crittersBack').innerHTML=P.map((c,i)=>c.layer==='back'?mk(c,i):'').join('');
   $('critters').innerHTML=P.map((c,i)=>c.layer!=='back'?mk(c,i):'').join('');
@@ -731,10 +733,10 @@ if(SCROLL){const sc=$('scene'),home=sc.parentNode,next=sc.nextSibling;
   window.placeCritters=()=>{if(!GEO)return;const {W,tw,th}=GEO;
     document.querySelectorAll('.critter').forEach(el=>{const c=P[+el.dataset.n],ar=el.naturalWidth?el.naturalWidth/el.naturalHeight:.7;
       // on narrow phones the creatures shrink a little (config.creaturePhoneScale) so each one fits on screen whole
-      const ps=!ZOOM&&W<560?(+C.creaturePhoneScale||.78):1,w=(c.h?th*c.h*ar:tw*(c.size||.26))*(+c.scale||1)*ps;el.style.width=w+'px';
+      const ps=!ZOOM&&W<560&&!c.exact?(+C.creaturePhoneScale||.78):1,w=(c.h?th*c.h*ar:tw*(c.size||.26))*(+c.scale||1)*ps;el.style.width=w+'px';
       if(c.move==='fly'){el.style.left='0px';el.style.bottom='0px';if(!flyers.includes(el)){flyers.push(el);fly(el,w)}else el._w=w;return}
       // up to 30% may run off the screen edge on narrow phones
-      let x=W/2+tw*(c.x||0)*(ps<1?1.3:1);const m=w*.5+2,lim=v=>Math.max(m,Math.min(W-m,v));x=lim(x);  // always keep the whole creature inside the scene
+      const ph=!ZOOM&&W<560;let x=W/2+tw*(ph&&c.xPhone!=null?c.xPhone:(c.x||0)*(ps<1?1.3:1));const m=ph&&c.exact?w*(.5-(C.creatureOffPhone??.3)):w*.5+2,lim=v=>Math.max(m,Math.min(W-m,v));x=lim(x);  // always keep the whole creature inside the scene
       el.style.bottom=(c.on==='tree'?GEO.tb+GEO.th*(c.y||0):GEO.lift+GEO.ph*(c.y||0))+'px';el.style.left=(x-w/2)+'px';
       if(c.layer==='back'||c.avoid===false||c.on==='tree')return;
       // front creatures on the ground step outwards until no ornament covers their head
@@ -814,6 +816,8 @@ const ac=()=>{if(!actx){const A=window.AudioContext||window.webkitAudioContext;i
 // Safari only lets sound start inside a finished tap (touchend / click), not on pointerdown, so unlock on all of them
 const unlock=()=>{const a=ac();if(!a)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}};
 ['touchend','pointerup','click','keydown'].forEach(ev=>addEventListener(ev,unlock,{capture:true,passive:true}));
+// older iPhones (before iOS 17): the ring/silent switch mutes web sound unless a real <audio> is playing, so loop a silent clip after the first tap
+let hush=null;addEventListener('touchend',()=>{if(hush||navigator.audioSession)return;try{const n=4410,b=new Uint8Array(44+n);const v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,44100,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);hush=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));hush.loop=true;hush.setAttribute('playsinline','');hush.play().catch(()=>{hush=null})}catch(e){}},{capture:true,passive:true});
 const bell=(t,f,d,v)=>{const a=ac();if(!a)return;const o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain();
   o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.76;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*SND.volume,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
@@ -861,7 +865,7 @@ $('sndBtn').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem(
   const stop=()=>{playing=false;clearTimeout(timer);if(bus&&actx){bus.gain.cancelScheduledValues(actx.currentTime);bus.gain.setValueAtTime(bus.gain.value,actx.currentTime);bus.gain.linearRampToValueAtTime(0,actx.currentTime+.6)}icon()};
   btn.addEventListener('click',e=>{e.stopPropagation();mOff=playing;try{localStorage.setItem('xmasbb_music',playing?'0':'1')}catch(x){}playing?stop():start()});
   // start on the first finished tap/click (Safari needs touchend/click); keep listening until the sound system is really running
-  const first=()=>{if(mOff||playing)return;const a=ac();if(!a)return;if(a.state==='running')start();else a.resume().then(()=>{if(!mOff&&!playing)start()}).catch(()=>{})};
+  const first=e=>{if(mOff||playing||(e&&e.target&&btn.contains(e.target)))return;const a=ac();if(!a)return;if(a.state==='running')start();else a.resume().then(()=>{if(!mOff&&!playing)start()}).catch(()=>{})};
   ['touchend','click','keydown'].forEach(ev=>addEventListener(ev,first,{capture:true,passive:true}));
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();btn.dataset.resume='1'}else if(!document.hidden&&btn.dataset.resume){delete btn.dataset.resume;start()}});
   icon()}}
