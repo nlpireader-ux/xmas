@@ -56,7 +56,7 @@ const B=Array.isArray(C.booklist)?C.booklist:[];
 const colors=['#c8302f','#1f5a3e','#2f5d8a','#b7862b','#7a3e6b','#3f7d74'];
 const list=document.getElementById('list');
 if(!B.length){list.outerHTML='<p class="empty">書單整理中，請稍後再來看看！</p>'}
-else list.innerHTML=B.map((b,i)=>{const u=safeUrl(b.url);return `<li class="book" style="--c:${colors[i%colors.length]}">${/^images\/books\/[\w.-]+\.(jpe?g|png|webp)$/i.test(b.c||"")?`<img class="cover" src="${esc(b.c)}" alt="《${esc(b.t)}》書封" loading="lazy">`:`<span class="spine" aria-hidden="true"></span>`}
+else list.innerHTML=B.map((b,i)=>{const u=safeUrl(b.url);return `<li class="book" style="--c:${colors[i%colors.length]}">${/^images\/(books\/)?[\w.-]+\.(jpe?g|png|webp)$/i.test(b.c||"")?`<img class="cover" src="${esc(b.c)}" alt="《${esc(b.t)}》書封" loading="lazy">`:`<span class="spine" aria-hidden="true"></span>`}
   <p class="t">《${esc(b.t)}》</p><p class="a">${esc(b.a||'')}</p>${b.note?`<p class="note">${esc(b.note)}</p>`:''}
   <div class="acts"><a class="btn" href="go.html?to=give&amp;b=${i}">就推薦這本</a>${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">先去平台看看</a>`:''}</div></li>`}).join('');
 // count visits to the list (no third-party script)

@@ -23,22 +23,22 @@ window.CONFIG = {
   // 推薦書單（books.html）：讀者按「就推薦這本」會打開表單並自動填好書名與電子書連結
   formBookEntry: 'entry.346833105',      // 表單「書名」題
   formBookLinkEntry: 'entry.1814871012', // 表單「若由推薦書單選書者…」題
-  // 每本書：t 書名、a 作者、url 電子書平台網址（只接受 allowedDomains 內的網址）、c 書封圖片（放在 images/books/）、note 一句推薦語（可省略）
+  // 每本書：t 書名、a 作者、url 電子書平台網址（只接受 allowedDomains 內的網址）、c 書封圖片（放在 images/）、note 一句推薦語（可省略）
   // 清空成 booklist: [] 就會隱藏推薦書單的入口
   booklist: [
-    { t: '晴空小侍郎', a: '哲也', url: 'https://ebook.nlpi.edu.tw/book/18466', c: 'images/books/18466.jpg', note: '' },
-    { t: '不丟東西的整理術：放不掉的記憶與情感，再也無須斷捨離！', a: '米田瑪麗娜', url: 'https://ebook.nlpi.edu.tw/book/47144', c: 'images/books/47144.jpg', note: '' },
-    { t: '翻轉首爾：叛民城市議題漫遊', a: '', url: 'https://ebook.nlpi.edu.tw/book/48618', c: 'images/books/48618.jpg', note: '' },
-    { t: '到烏龜國去', a: '劉旭恭', url: 'https://ebook.nlpi.edu.tw/book/37306', c: 'images/books/37306.jpg', note: '' },
-    { t: '蜜蜂與遠雷', a: '恩田陸', url: 'https://ebook.nlpi.edu.tw/book/38624', c: 'images/books/38624.jpg', note: '' },
-    { t: '如果生物課都這麼ㄎㄧㄤ！', a: '10秒鐘教室', url: 'https://ebook.nlpi.edu.tw/book/44254', c: 'images/books/44254.jpg', note: '' },
-    { t: '妳離開之後', a: '', url: 'https://ebook.nlpi.edu.tw/book/45416', c: 'images/books/45416.jpg', note: '' },
-    { t: '給媽媽的深夜日記', a: '薇拉．希蘭達妮', url: 'https://ebook.nlpi.edu.tw/book/45654', c: 'images/books/45654.jpg', note: '' },
-    { t: '當過動媽遇到亞斯兒，有時還有亞斯爸', a: '卓惠珠（花媽）', url: 'https://ebook.nlpi.edu.tw/book/48726', c: 'images/books/48726.jpg', note: '' },
-    { t: '又破又舊的麵包車', a: '', url: 'https://ebook.nlpi.edu.tw/book/50060', c: 'images/books/50060.jpg', note: '' },
-    { t: '四維街一號', a: '楊双子', url: 'https://ebook.nlpi.edu.tw/book/54579', c: 'images/books/54579.jpg', note: '' },
-    { t: '取材．執筆．推敲：《被討厭的勇氣》作者直授，最全面的寫作指南', a: '古賀史健', url: 'https://ebook.nlpi.edu.tw/book/50881', c: 'images/books/50881.jpg', note: '' },
-    { t: '請把燈關了', a: '', url: 'https://ebook.nlpi.edu.tw/book/50207', c: 'images/books/50207.jpg', note: '' }
+    { t: '晴空小侍郎', a: '哲也', url: 'https://ebook.nlpi.edu.tw/book/18466', c: 'images/18466.jpg', note: '' },
+    { t: '不丟東西的整理術：放不掉的記憶與情感，再也無須斷捨離！', a: '米田瑪麗娜', url: 'https://ebook.nlpi.edu.tw/book/47144', c: 'images/47144.jpg', note: '' },
+    { t: '翻轉首爾：叛民城市議題漫遊', a: '', url: 'https://ebook.nlpi.edu.tw/book/48618', c: 'images/48618.jpg', note: '' },
+    { t: '到烏龜國去', a: '劉旭恭', url: 'https://ebook.nlpi.edu.tw/book/37306', c: 'images/37306.jpg', note: '' },
+    { t: '蜜蜂與遠雷', a: '恩田陸', url: 'https://ebook.nlpi.edu.tw/book/38624', c: 'images/38624.jpg', note: '' },
+    { t: '如果生物課都這麼ㄎㄧㄤ！', a: '10秒鐘教室', url: 'https://ebook.nlpi.edu.tw/book/44254', c: 'images/44254.jpg', note: '' },
+    { t: '妳離開之後', a: '', url: 'https://ebook.nlpi.edu.tw/book/45416', c: 'images/45416.jpg', note: '' },
+    { t: '給媽媽的深夜日記', a: '薇拉．希蘭達妮', url: 'https://ebook.nlpi.edu.tw/book/45654', c: 'images/45654.jpg', note: '' },
+    { t: '當過動媽遇到亞斯兒，有時還有亞斯爸', a: '卓惠珠（花媽）', url: 'https://ebook.nlpi.edu.tw/book/48726', c: 'images/48726.jpg', note: '' },
+    { t: '又破又舊的麵包車', a: '', url: 'https://ebook.nlpi.edu.tw/book/50060', c: 'images/50060.jpg', note: '' },
+    { t: '四維街一號', a: '楊双子', url: 'https://ebook.nlpi.edu.tw/book/54579', c: 'images/54579.jpg', note: '' },
+    { t: '取材．執筆．推敲：《被討厭的勇氣》作者直授，最全面的寫作指南', a: '古賀史健', url: 'https://ebook.nlpi.edu.tw/book/50881', c: 'images/50881.jpg', note: '' },
+    { t: '請把燈關了', a: '', url: 'https://ebook.nlpi.edu.tw/book/50207', c: 'images/50207.jpg', note: '' }
   ],
 
   // 後台網址（Google Apps Script 部署後的「網頁應用程式網址」）；留空則線上版也讀 data/gifts.js
