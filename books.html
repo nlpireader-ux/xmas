@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>館員的聖誕推薦電子書單｜閱讀聖誕樹</title>
+<title>選書師的推薦電子書單｜閱讀聖誕樹</title>
 <link rel="stylesheet" href="font-a/iansui.css">
-<script src="config.js?v=books3"></script>
+<script src="config.js?v=books6"></script>
 <style>
 /* A short, warm shelf of staff picks: one tap on a book opens the share form with its title already filled in. */
 :root{color-scheme:light}
@@ -19,17 +19,24 @@ header{background:rgba(255,250,240,.94);border-radius:20px;padding:20px 20px 16p
 header img{width:170px;height:auto;display:block;margin:0 auto 10px}
 h1{font:400 26px/1.3 Iansui,"Microsoft JhengHei",sans-serif;margin:0 0 6px;color:#8b1e1d}
 .lead{margin:0;color:#34557a;font-size:15px}
-.list{display:grid;gap:12px;margin-top:14px;padding:0;list-style:none}
-.book{background:#fffaf0;border-radius:18px;padding:16px 18px;box-shadow:0 6px 20px rgba(31,58,92,.14);display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start}
-.spine{grid-row:1 / span 3;width:44px;height:62px;border-radius:4px 8px 8px 4px;background:linear-gradient(90deg,rgba(0,0,0,.18) 0 5px,transparent 5px),var(--c,#c8302f);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
-.cover{grid-row:1 / span 3;width:84px;height:auto;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.22);display:block}
-.t{font-size:19px;line-height:1.35;margin:0;color:#1d2a24}
-.a{font-size:14px;color:#5b6b63;margin:0}
-.note{font-size:15px;color:#34557a;margin:4px 0 0}
-.acts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:99px;background:#c8302f;color:#fff;text-decoration:none;font:inherit;border:0;cursor:pointer}
-.btn.ghost{background:#fff;color:#1f5a3e;border:1.5px solid #1f5a3e}
-.btn:focus-visible{outline:3px solid #f2c14e;outline-offset:3px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px;padding:0;list-style:none}
+@media(max-width:400px){.list{grid-template-columns:repeat(2,1fr);gap:10px}}
+.book{background:#fffaf0;border-radius:16px;padding:12px;box-shadow:0 6px 20px rgba(31,58,92,.14);display:flex;flex-direction:column;gap:6px}
+.book.more{display:none}.list.open .book.more{display:flex}
+.cover{width:100%;aspect-ratio:3/4;object-fit:contain;background:#f1eadb;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.18);display:block}
+.spine{width:100%;aspect-ratio:3/4;border-radius:6px;background:linear-gradient(90deg,rgba(0,0,0,.18) 0 8px,transparent 8px),var(--c,#c8302f)}
+.t{font-size:15px;line-height:1.4;margin:2px 0 0;color:#1d2a24;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.a{font-size:13px;color:#5b6b63;margin:0}
+.a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.by{font-size:13px;color:#8b1e1d;margin:0}
+.note{font-size:13px;line-height:1.6;color:#34557a;margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.book.read .note{display:block;-webkit-line-clamp:unset}
+.more-note{align-self:flex-start;border:0;background:none;color:#1f5a3e;font:inherit;font-size:13px;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.acts{display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:4px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 10px;border-radius:99px;background:#c8302f;color:#fff;text-decoration:none;font:inherit;font-size:15px;border:0;cursor:pointer}
+.btn.ghost{background:#fff;color:#1f5a3e;border:1.5px solid #1f5a3e;min-height:36px;font-size:13px}
+.btn:focus-visible,.all:focus-visible{outline:3px solid #f2c14e;outline-offset:3px}
+.all{display:block;margin:14px auto 0;min-height:46px;padding:0 26px;border-radius:99px;border:1.5px solid #c8302f;background:rgba(255,250,240,.96);color:#c8302f;font:inherit;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(31,58,92,.16)}
 .foot{text-align:center;margin-top:18px}
 .foot a{color:#1f3a5c}
 .empty{background:#fffaf0;border-radius:18px;padding:20px;text-align:center;margin-top:14px}
@@ -39,10 +46,11 @@ h1{font:400 26px/1.3 Iansui,"Microsoft JhengHei",sans-serif;margin:0 0 6px;color
 <div class="wrap">
   <header>
     <img src="images/logo.png" alt="國立公共資訊圖書館">
-    <h1>館員的聖誕推薦電子書單</h1>
-    <p class="lead">還沒想到要分享哪本書？挑一本，按「就推薦這本」，書名會自動幫你填進表單，你只要寫下想送給誰、為什麼。</p>
+    <h1>選書師的推薦電子書單</h1>
+    <p class="lead">還沒想到要分享哪本書？從選書師的推薦挑一本，按「就推薦這本」，書名會自動幫你填進表單，你只要寫下想送給誰、為什麼。</p>
   </header>
   <ul class="list" id="list"></ul>
+  <button class="all" id="all" type="button" hidden></button>
   <p class="foot"><a href="index.html">回到聖誕樹</a></p>
 </div>
 <script>
@@ -56,9 +64,19 @@ const B=Array.isArray(C.booklist)?C.booklist:[];
 const colors=['#c8302f','#1f5a3e','#2f5d8a','#b7862b','#7a3e6b','#3f7d74'];
 const list=document.getElementById('list');
 if(!B.length){list.outerHTML='<p class="empty">書單整理中，請稍後再來看看！</p>'}
-else list.innerHTML=B.map((b,i)=>{const u=safeUrl(b.url);return `<li class="book" style="--c:${colors[i%colors.length]}">${/^images\/(books\/)?[\w.-]+\.(jpe?g|png|webp)$/i.test(b.c||"")?`<img class="cover" src="${esc(b.c)}" alt="《${esc(b.t)}》書封" loading="lazy">`:`<span class="spine" aria-hidden="true"></span>`}
-  <p class="t">《${esc(b.t)}》</p><p class="a">${esc(b.a||'')}</p>${b.note?`<p class="note">${esc(b.note)}</p>`:''}
+else{
+  list.innerHTML=B.map((b,i)=>{const u=safeUrl(b.url);return `<li class="book" style="--c:${colors[i%colors.length]}">${/^images\/(books\/)?[\w.-]+\.(jpe?g|png|webp)$/i.test(b.c||"")?`<img class="cover" src="${esc(b.c)}" alt="《${esc(b.t)}》書封" loading="lazy">`:`<span class="spine" aria-hidden="true"></span>`}
+  <p class="t">《${esc(b.t)}》</p>${b.a?`<p class="a">${esc(b.a)}</p>`:''}${b.by?`<p class="by">選書師：${esc(b.by)}</p>`:''}${b.note?`<p class="note">${esc(b.note)}</p><button class="more-note" type="button" aria-expanded="false">看推薦介紹 ▾</button>`:''}
   <div class="acts"><a class="btn" href="go.html?to=give&amp;b=${i}">就推薦這本</a>${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">先去平台看看</a>`:''}</div></li>`}).join('');
+  // show the first rows only (config.booklistRows, default 2); the rest open with one button
+  const all=document.getElementById('all'),rows=Math.max(1,+C.booklistRows||2);
+  const fold=()=>{if(list.classList.contains('open'))return;const cols=getComputedStyle(list).gridTemplateColumns.split(' ').filter(Boolean).length||2,n=cols*rows;
+    [...list.children].forEach((li,i)=>li.classList.toggle('more',i>=n));all.hidden=B.length<=n;all.textContent=`看全部 ${B.length} 本 ▾`};
+  fold();addEventListener('resize',fold);
+  all.onclick=()=>{list.classList.add('open');all.hidden=true};
+  // each recommendation shows three lines; one tap opens the whole text
+  list.addEventListener('click',e=>{const b=e.target.closest('.more-note');if(!b)return;const li=b.closest('.book'),on=li.classList.toggle('read');b.setAttribute('aria-expanded',on);b.textContent=on?'收起 ▴':'看推薦介紹 ▾'});
+}
 // count visits to the list (no third-party script)
 if(C.goatcounter&&/^[a-z0-9-]+$/i.test(C.goatcounter))new Image().src=`https://${C.goatcounter}.goatcounter.com/count?p=${encodeURIComponent('/booklist')}&t=${encodeURIComponent('推薦書單')}&e=true&rnd=${Math.random().toString(36).slice(2)}`;
 }
