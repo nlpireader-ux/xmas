@@ -13,9 +13,9 @@
 <meta property="og:image" content="https://xmas.nlpi.edu.tw/images/share.jpg?v=1202">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="font-a/iansui.css">
-<script src="config.js?v=1203a"></script>
+<script src="config.js?v=1204a"></script>
 <script>/* no mailbox opening: hide it before anything is drawn, even while the backend data is still loading */
-{const c=window.CONFIG||{},h=document.documentElement.classList;if(c.showOpening===false)h.add('noopen');if(c.decor&&c.decor.garland===false)h.add('nogarland');if(c.bgImage&&/^images\/[\w.-]+\.(jpe?g|png|webp)$/i.test(c.bgImage))document.documentElement.style.setProperty('--bgimg',`url(${c.bgImage})`);const ti=(c.text||{}).titleImage;if(ti){const l=document.createElement('link');l.rel='preload';l.as='image';l.href=ti;document.head.appendChild(l)}}</script>
+{const c=window.CONFIG||{},h=document.documentElement.classList;h.add('booting');setTimeout(()=>h.remove('booting'),8000);if(c.showOpening===false)h.add('noopen');if(c.decor&&c.decor.garland===false)h.add('nogarland');if(c.bgImage&&/^images\/[\w.-]+\.(jpe?g|png|webp)$/i.test(c.bgImage))document.documentElement.style.setProperty('--bgimg',`url(${c.bgImage})`);const ti=(c.text||{}).titleImage;if(ti){const l=document.createElement('link');l.rel='preload';l.as='image';l.href=ti;document.head.appendChild(l)}}</script>
 <style>html.noopen #opening,html.nogarland #garland{display:none!important}html .give a.booklist,html.scroll .give a.booklist{min-height:2.6rem;padding:0 1.3rem;background:rgba(255,255,255,.92);color:var(--red);border:1.5px solid var(--red);box-shadow:none;animation:none;font-size:.98rem;text-shadow:none;border-radius:99px;display:inline-flex;align-items:center;text-decoration:none}
 </style>
 <script src="data/gifts.js"></script>
@@ -62,7 +62,8 @@ button{font:inherit;color:inherit}
 .hero h1{font-size:clamp(2.2rem,7.4vw,3.6rem);text-shadow:0 2px 14px rgba(0,0,0,.45)}
 .hero h1 img.timg{display:block;height:calc(clamp(5rem,12.5vh,13rem) * var(--ts,1));width:auto;max-width:100%;filter:drop-shadow(0 .3rem .8rem rgba(0,0,0,.35))}
 .hero p{margin:.4rem 0 0;font-size:clamp(1rem,2.9vw,1.25rem);color:var(--onbg);text-shadow:0 0 .5rem rgba(255,255,255,.95),0 0 1rem rgba(255,255,255,.8);max-width:30em;text-wrap:pretty}
-.scene{grid-area:scene;position:relative;min-height:0;z-index:0}
+.scene{grid-area:scene;position:relative;min-height:0;z-index:0;transition:opacity .35s}
+html.booting .scene,html.booting .give{opacity:0}
 .stage{position:absolute;inset:0}
 .stage .tree{position:absolute;left:50%;transform:translateX(-50%)}
 .stage .star:not([style]){visibility:hidden}
@@ -386,6 +387,8 @@ html.kiosk .mile .mi{width:2rem;height:2rem}
 @media(max-width:480px){#logo{max-width:48vw;height:1.15rem;padding:.25rem .4rem}.findbtn{padding:0 .75rem;font-size:.82rem;min-height:2.4rem}}
 @media(max-width:420px){.qrbox{grid-template-columns:6.5rem minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}#snow{display:none}}
+#mAct .printlink{display:block;width:max-content;margin:.55rem auto 0;color:#1f5a3e;font-size:.92rem;text-decoration:underline;text-underline-offset:.2em}
+#mAct .printnote{margin:.6rem 0 0;text-align:center;color:#1f5a3e;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -524,7 +527,8 @@ if(!KIOSK){const today=ymd(new Date()),V=store.get('xmasbb_visits',[]);
 if(!KIOSK&&C.goatcounter&&/^[a-z0-9-]+$/i.test(C.goatcounter)){const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://'+C.goatcounter+'.goatcounter.com/count';document.head.appendChild(s)}
 
 // ---------- data ----------
-const gifts=ALL.filter(g=>g.date&&g.date<=TODAY);
+// kiosks leave out stories that went up on their own in the last hour (staff can still take them down before they reach the big screen)
+const gifts=ALL.filter(g=>g.date&&g.date<=TODAY&&!(KIOSK&&g.fresh));
 const latest=gifts.reduce((m,g)=>g.date>m?g.date:m,'');
 const byId=id=>ALL.find(g=>g.id===id);
 const TH=(DATA.thanks||[]).filter(t=>t.id&&(!t.date||t.date<=TODAY));
@@ -546,8 +550,11 @@ const safeUrl=u=>{try{const x=new URL(String(u||'').trim());return x.protocol===
 const SITE=C.siteUrl?String(C.siteUrl).replace(/\/?$/,'/'):'';
 const hostOf=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 // no link pasted for this book yet: search the platform for its title, else the platform's home page
+// a gift whose title matches a book on the staff list borrows from that book's own page (so the form needs no link question)
+const normT=t=>String(t||'').replace(/^《|》$/g,'').replace(/[\s　：:，,．.。！!？?、（）()《》「」]/g,'').toLowerCase();
+const listUrl=g=>{const k=normT(g&&g.t);if(!k||!Array.isArray(C.booklist))return '';const b=C.booklist.find(b=>normT(b.t)===k||normT(String(b.t).split('：')[0])===k);return b?safeUrl(b.url):''};
 const searchUrl=g=>{const t=String(g&&g.t||'').replace(/^《|》$/g,'').trim();if(!t||!C.borrowSearchUrl)return '';return safeUrl(String(C.borrowSearchUrl).replace('{q}',encodeURIComponent(t)))};
-const borrowLink=g=>{const direct=safeUrl(g.url)||searchUrl(g)||safeUrl(C.defaultBorrowUrl);if(!direct)return {href:'',direct:''};
+const borrowLink=g=>{const direct=safeUrl(g.url)||listUrl(g)||searchUrl(g)||safeUrl(C.defaultBorrowUrl);if(!direct)return {href:'',direct:''};
   const q='go.html?g='+encodeURIComponent(g.id)+'&s='+(KIOSK?encodeURIComponent(MACHINE):'w');
   return {href:KIOSK?(SITE?SITE+q:direct):(SITE?SITE+q:q),direct}};
 const qrSvg=url=>{try{const q=qrcode(0,'M');q.addData(url);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}};
@@ -713,13 +720,13 @@ const give=()=>{
   if(!C.formUrl){$('give').innerHTML=com+(T.giveSoon?`<span class="soon">${esc(T.giveSoon)}</span>`:'');return}
   $('give').innerHTML=com+(window.mileHtml?mileHtml():'')+(KIOSK
     ?`<div class="qrrow"><div class="qrmini"><div class="qr">${qrSvg(C.formUrl)}</div><span>${esc(T.giveKiosk).replace('：','：<br>')}</span></div>${C.siteUrl&&T.siteKiosk?`<div class="qrmini"><div class="qr">${qrSvg(C.siteUrl)}</div><span>${esc(T.siteKiosk).replace('：','：<br>')}</span></div>`:''}</div>`
-    :`<a href="go.html?to=give" target="_blank" rel="noopener">${esc(T.giveWeb)}</a>`+(Array.isArray(C.booklist)&&C.booklist.length&&T.booklistLink?`<a class="booklist" href="books.html">${esc(T.booklistLink)}</a>`:''))+((KIOSK?T.giveNoteKiosk:T.giveNote)?`<p class="givenote">${esc(KIOSK?T.giveNoteKiosk:T.giveNote)}</p>`:'');
+    :`<a href="go.html?to=give">${esc(T.giveWeb)}</a>`+(Array.isArray(C.booklist)&&C.booklist.length&&T.booklistLink?`<a class="booklist" href="books.html">${esc(T.booklistLink)}</a>`:''))+((KIOSK?T.giveNoteKiosk:T.giveNote)?`<p class="givenote">${esc(KIOSK?T.giveNoteKiosk:T.giveNote)}</p>`:'');
   if(!KIOSK&&window.setCta)setCta();
 };
 // floating call-to-action for phones: shown while the real buttons at the bottom are off screen
 window.setCta=()=>{const cta=$('cta');if(!cta||KIOSK||!C.formUrl||!T.giveWeb)return;
   const hasList=Array.isArray(C.booklist)&&C.booklist.length&&T.booklistShort;
-  cta.innerHTML=`<a class="main" href="go.html?to=give" target="_blank" rel="noopener">${esc(T.giveWeb)}</a>`+(hasList?`<a class="sub" href="books.html">${esc(T.booklistShort)}</a>`:'');
+  cta.innerHTML=`<a class="main" href="go.html?to=give">${esc(T.giveWeb)}</a>`+(hasList?`<a class="sub" href="books.html">${esc(T.booklistShort)}</a>`:'');
   if(cta.dataset.on)return;cta.dataset.on='1';document.documentElement.classList.add('hascta');
   const show=v=>{cta.classList.toggle('gone',!v);document.documentElement.classList.toggle('hascta',v)};
   if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{const e=es[es.length-1];show(!e.isIntersecting)},{threshold:.15});io.observe($('give'))}else show(true)};
@@ -914,14 +921,14 @@ const openGift=id=>{
    $('mThx').hidden=!R.length}
   $('mOpen').hidden=false;$('mNext').hidden=gifts.length<2;$('mReveal').classList.remove('on');
   $('mTitle').textContent='《'+g.t+'》';$('mAuthor').textContent=g.a||'';$('mAuthor').hidden=!g.a;
-  const L=borrowLink(g),dest=hostOf(L.direct),via=hostOf(L.href),pn=esc(C.platformName||'電子書服務平台');
+  const L=borrowLink(g),dest=hostOf(L.direct),via=hostOf(L.href),pn=esc(((C.platformNames||{})[dest])||C.platformName||'電子書服務平台'),P=safeUrl(g.p);
   // after unwrapping: borrow and thank-you side by side (kiosk: two QR codes, the thank-you one carries this gift's id)
   const rU=relayUrl(g);
   const thing=g.o?'吊飾':'禮物',goTo=`將前往：${pn}（${esc(dest)}）`;
   const borrowK=L.href?`<div class="qrcard"><div class="qr">${qrSvg(L.href)}</div><b>${esc(T.borrowKiosk)}</b><div class="dest">${goTo}</div></div>`:`<div class="qrcard"><div class="empty">這本書的借閱連結尚未設定</div></div>`;
   const relayK=rU?`<div class="qrcard"><div class="qr">${qrSvg(rU)}</div><b>${esc(T.relayKiosk)}</b><div class="dest">${esc(tpl(T.relayNote,{thing}))}</div></div>`:`<div class="qrcard"><div class="empty">${esc(T.relaySoon)}</div></div>`;
-  $('mAct').innerHTML=KIOSK?`<div class="qrpair">${borrowK}${relayK}</div>`
-    :`<div class="row pair">${L.href?`<a class="btn two" href="${esc(L.href)}" target="_blank" rel="noopener"><span>${esc(T.borrowWeb)}</span><small>${goTo}</small></a>`:''}${rU?`<a class="btn relay two" href="${esc(rU)}" target="_blank" rel="noopener"><span>${esc(T.relay)}</span><small>${esc(tpl(T.relayNote,{thing}))}</small></a>`:`<button class="btn relay two" type="button" data-soon><span>${esc(T.relay)}</span><small>${esc(T.relaySoon)}</small></button>`}</div>${L.href?'':'<div class="dest" id="mSoon" style="margin-top:.6rem">這本書的借閱連結尚未設定</div>'}`;
+  $('mAct').innerHTML=KIOSK?`<div class="qrpair">${borrowK}${relayK}</div>${P&&hostOf(P)!==dest&&T.printKiosk?`<p class="printnote">${esc(T.printKiosk)}</p>`:''}`
+    :`<div class="row pair">${L.href?`<a class="btn two" href="${esc(L.href)}" target="_blank" rel="noopener"><span>${esc(T.borrowWeb)}</span><small>${goTo}</small></a>`:''}${rU?`<a class="btn relay two" href="${esc(rU)}"><span>${esc(T.relay)}</span><small>${esc(tpl(T.relayNote,{thing}))}</small></a>`:`<button class="btn relay two" type="button" data-soon><span>${esc(T.relay)}</span><small>${esc(T.relaySoon)}</small></button>`}</div>${L.href?'':'<div class="dest" id="mSoon" style="margin-top:.6rem">這本書的借閱連結尚未設定</div>'}${P&&hostOf(P)!==dest?`<a class="printlink" href="go.html?g=${encodeURIComponent(g.id)}&amp;s=w&amp;k=p" target="_blank" rel="noopener">${esc(T.printWeb||'也有紙本 ›')}</a>`:''}`;
   $('ov').classList.add('on');$('mOpen').focus();log('view',g.id);sfx('tap');
 };
 $('mAct').addEventListener('click',e=>{if(e.target.closest('a.btn')&&cur)ss.set('xmasbb_last',cur.id)});
@@ -977,9 +984,15 @@ $('opening').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')ente
 
 // ---------- kiosk idle: reload brings back the opening and re-reads gifts.js ----------
 if(KIOSK){
-  let last=Date.now();const bump=()=>last=Date.now();
+  // idle: if someone used the screen, reload to tidy up (the cached gifts draw at once, so nothing flashes);
+  // if nobody did, check the backend quietly and reload only when there is something new
+  let last=Date.now(),used=false,checked=Date.now();const bump=()=>{last=Date.now();used=true};
   ['pointerdown','touchstart','keydown','wheel'].forEach(t=>addEventListener(t,bump,{passive:true,capture:true}));
-  setInterval(()=>{if(opened&&!$('adm').classList.contains('on')&&Date.now()-last>(+C.idleSeconds||60)*1000)location.reload()},2000);
+  const idleMs=(+C.idleSeconds||60)*1000;
+  setInterval(()=>{if(!opened||$('adm').classList.contains('on')||Date.now()-last<idleMs)return;
+    if(used){location.reload();return}
+    if(Date.now()-checked<idleMs)return;checked=Date.now();
+    if(window.checkLive)window.checkLive().then(changed=>{if(changed)location.reload()})},2000);
 }
 
 // ---------- admin ----------
@@ -1053,6 +1066,7 @@ if(C.showOpening===false&&!opened){$('opening').classList.add('out');$('opening'
 // a page restored from the back/forward cache keeps its state; nothing to do
 
 pile();give();orns();if(window.placeCritters)requestAnimationFrame(placeCritters);
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('booting')));
 };
 
 // ---------- data: live from the Google Sheets backend online, local gifts.js on kiosks or as a fallback ----------
@@ -1066,9 +1080,14 @@ const cached=()=>{try{const d=JSON.parse(ls.get('xmasbb_live_cache')||'null');re
 const tryLive=C.apiUrl&&window.fetch&&(!kiosk||(C.kioskLive!==false&&Date.now()-(+ls.get('xmasbb_live_fail')||0)>120000));
 const fallback=()=>{const c=cached();if(c&&(c.gifts.length||!local.gifts.length)){window.DATA_SRC='cache';BOOT({gifts:c.gifts,thanks:c.thanks||[],stats:c.stats||{}})}else{window.DATA_SRC='local';BOOT(local)}};
 const useLocal=()=>{if(kiosk&&tryLive)ls.set('xmasbb_live_fail',String(Date.now()));fallback()};
-if(tryLive){
-  const ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),kiosk?15000:10000);
-  fetch(C.apiUrl,ctl?{signal:ctl.signal}:{}).then(r=>r.json()).then(d=>{clearTimeout(to);if(d&&d.ok&&Array.isArray(d.gifts)){window.DATA_SRC='live';const v={gifts:d.gifts,thanks:d.thanks||[],stats:d.stats||{}};ls.set('xmasbb_live_cache',JSON.stringify(v));ls.set('xmasbb_live_fail','0');BOOT(v)}else useLocal()}).catch(()=>{clearTimeout(to);useLocal()});
+const fetchLive=()=>{const ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),kiosk?15000:10000);
+  return fetch(C.apiUrl,ctl?{signal:ctl.signal}:{}).then(r=>r.json()).then(d=>{clearTimeout(to);if(d&&d.ok&&Array.isArray(d.gifts)){ls.set('xmasbb_live_fail','0');return {gifts:d.gifts,thanks:d.thanks||[],stats:d.stats||{}}}throw 0}).catch(e=>{clearTimeout(to);throw e})};
+// kiosk: true when the backend has something the screen is not showing yet (the new data is saved first, so a reload draws it at once)
+window.checkLive=()=>!(C.apiUrl&&window.fetch&&C.kioskLive!==false)?Promise.resolve(false):fetchLive().then(v=>{const j=JSON.stringify(v),old=ls.get('xmasbb_live_cache');ls.set('xmasbb_live_cache',j);window.DATA_SRC='live';return j!==old}).catch(()=>{ls.set('xmasbb_live_fail',String(Date.now()));return false});
+const c0=kiosk?cached():null;
+if(kiosk&&c0){window.DATA_SRC='cache';BOOT({gifts:c0.gifts,thanks:c0.thanks||[],stats:c0.stats||{}});if(tryLive)window.checkLive().then(changed=>{if(changed)location.reload()})}
+else if(tryLive){
+  fetchLive().then(v=>{window.DATA_SRC='live';ls.set('xmasbb_live_cache',JSON.stringify(v));BOOT(v)}).catch(()=>useLocal());
 }else fallback()
 }
 </script>

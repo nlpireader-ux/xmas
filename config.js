@@ -24,7 +24,7 @@ window.CONFIG = {
   booklistRows: 2,
   // 推薦書單（books.html）：讀者按「就推薦這本」會打開表單並自動填好書名與電子書連結
   formBookEntry: 'entry.346833105',      // 表單「書名」題
-  formBookLinkEntry: 'entry.1814871012', // 表單「若由推薦書單選書者…」題
+  formBookLinkEntry: '', // 不再使用：書單的電子書網址改由網頁依書名自動比對（表單可刪掉「若由推薦書單選書者…」那一題）
   // 每本書：t 書名、a 作者、by 選書師、note 推薦介紹、url 電子書平台網址（只接受 allowedDomains 內的網址）、c 書封圖片（放在 images/）、note 一句推薦語（可省略）
   // 清空成 booklist: [] 就會隱藏推薦書單的入口
   booklist: [
@@ -74,7 +74,8 @@ window.CONFIG = {
   defaultBorrowUrl: 'https://ebook.nlpi.edu.tw/',
 
   // 借閱連結只允許這些網域（必須是 https）
-  allowedDomains: ['ebook.nlpi.edu.tw'],
+  allowedDomains: ['ebook.nlpi.edu.tw', 'ipac.nlpi.edu.tw'],
+  platformNames: { 'ebook.nlpi.edu.tw': '國資圖電子書服務平台', 'ipac.nlpi.edu.tw': '國資圖館藏查詢系統' },
   platformName: '國資圖電子書服務平台',
 
   // 線上版（GitHub Pages）的網址，結尾要有 /；填了之後觸控機的借書 QR code 會經過 go.html 統計
@@ -158,6 +159,8 @@ window.CONFIG = {
     open: '拆開禮物',
     borrowWeb: '去借這本書',
     borrowKiosk: '用手機掃描，馬上借這本書',
+    printWeb: '也有紙本 ›',                      // 試算表「紙本連結」有填時，借書按鈕下方的小連結
+    printKiosk: '館內也有紙本，可至館藏查詢系統或服務台詢問',
     relay: '我想回應這個閱讀故事',
     // {thing} 會換成「禮物」或「吊飾」
     relayNote: '你的回應會讓這個{thing}有不同的變化喔！',

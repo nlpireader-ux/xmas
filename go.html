@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>前往借閱</title>
 <link rel="stylesheet" href="font-a/iansui.css">
-<script src="config.js"></script>
+<script src="config.js?v=1204a"></script>
 <script src="data/gifts.js"></script>
 <style>
 /* VOICE occasion, quiet: a one-second pause at the library door
@@ -71,7 +71,11 @@ const go=list=>{
 const g=(list||[]).find(x=>x.id===id);
 // the destination comes only from our own data files, never from the address bar
 const searchUrl=g=>{const t=String(g&&g.t||'').replace(/^《|》$/g,'').trim();if(!t||!C.borrowSearchUrl)return '';return safeUrl(String(C.borrowSearchUrl).replace('{q}',encodeURIComponent(t)))};
-const dest=g?(safeUrl(g.url)||searchUrl(g)||safeUrl(C.defaultBorrowUrl)):'';
+const normT=t=>String(t||'').replace(/^《|》$/g,'').replace(/[\s　：:，,．.。！!？?、（）()《》「」]/g,'').toLowerCase();
+const listUrl=g=>{const k=normT(g&&g.t);if(!k||!Array.isArray(C.booklist))return '';const b=C.booklist.find(b=>normT(b.t)===k||normT(String(b.t).split('：')[0])===k);return b?safeUrl(b.url):''};
+const print=qs.get('k')==='p';
+// k=p: the "also in print" link goes to the catalogue record the staff pasted in 紙本連結
+const dest=g?(print?safeUrl(g.p):(safeUrl(g.url)||listUrl(g)||searchUrl(g)||safeUrl(C.defaultBorrowUrl))):'';
 const card=document.getElementById('card');
 const logo='<img src="images/logo.png" alt="國立公共資訊圖書館">';
 if(!dest){
@@ -80,10 +84,10 @@ if(!dest){
   card.innerHTML=`${logo}<h1>這個連結無效</h1><p class="book">找不到這份禮物，或它的借閱連結不在允許的網站內。</p>${home?`<a class="btn" href="${esc(home)}">前往${esc(C.platformName||'電子書服務平台')}首頁</a>`:''}`;
 }else{
   const host=new URL(dest).hostname;
-  card.innerHTML=`${logo}<h1>即將前往借閱</h1><p class="book">《${esc(g.t)}》</p><p class="to">${esc(C.platformName||'電子書服務平台')}</p><p class="host">${esc(host)}</p><div class="bar"><i></i></div><a class="btn" href="${esc(dest)}">沒有自動跳轉？點這裡</a><button class="btn ghost" type="button" data-home>回到聖誕樹</button><p class="back">借完書後，回到這裡或關掉分頁，就能回到聖誕樹。</p>`;
+  card.innerHTML=`${logo}<h1>${print?"即將前往館藏查詢":"即將前往借閱"}</h1><p class="book">《${esc(g.t)}》</p><p class="to">${esc(((C.platformNames||{})[host])||C.platformName||'電子書服務平台')}</p><p class="host">${esc(host)}</p><div class="bar"><i></i></div><a class="btn" href="${esc(dest)}">沒有自動跳轉？點這裡</a><button class="btn ghost" type="button" data-home>回到聖誕樹</button><p class="back">借完書後，回到這裡或關掉分頁，就能回到聖誕樹。</p>`;
   // count with a plain image request: no third-party script runs on this page
   if(C.goatcounter&&/^[a-z0-9-]+$/i.test(C.goatcounter)){
-    const p=encodeURIComponent('/borrow/'+id+'/'+(src==='w'?'web':'kiosk-'+src));
+    const p=encodeURIComponent((print?'/borrow-print/':'/borrow/')+id+'/'+(src==='w'?'web':'kiosk-'+src));
     new Image().src=`https://${C.goatcounter}.goatcounter.com/count?p=${p}&t=${encodeURIComponent(g.t||id)}&e=true&rnd=${Math.random().toString(36).slice(2)}`;
   }
   setTimeout(()=>location.replace(dest),2200);
