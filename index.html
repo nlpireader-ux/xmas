@@ -347,6 +347,7 @@ html.pinched .fx,html.pinched .orn img,html.pinched .gbox img,html.pinched .stag
 
 /* ---------- friends around the tree + milestone strip ---------- */
 .critters{position:absolute;inset:0;pointer-events:none;z-index:3}
+.critters.fly{z-index:6}  /* the flying squirrel glides in front of the gifts and ornaments */
 .critters.back{z-index:0}
 .critter{position:absolute;filter:drop-shadow(0 .4rem .5rem rgba(31,58,92,.25));transform-origin:50% 100%}
 /* each creature has its own movement (config creatures[].move); --sx mirrors a flipped one */
@@ -409,6 +410,7 @@ html.kiosk .mile .mi{width:2rem;height:2rem}
       <div class="sparks" id="sparks"></div>
       <div class="orns" id="orns"></div>
       <div class="critters" id="critters"></div>
+      <div class="critters fly" id="crittersFly"></div>
       <div class="pile" id="pile"></div>
       <div class="count" id="count"></div>
     </div>
@@ -765,7 +767,8 @@ if(SCROLL){const sc=$('scene'),home=sc.parentNode,next=sc.nextSibling;
   const P=shown.map(c=>{const o=Object.assign({},DEF[CR.indexOf(c)]||DEF[0],c);if(PH){if(c.layerPhone)o.layer=c.layerPhone;if(c.hPhone){o.h=c.hPhone;o.exact=true}if(c.yPhone!=null)o.y=c.yPhone}return o});
   const mk=(c,i)=>`<img class="critter m-${esc(c.move||'breathe')}${c.flip?' flip':''}" data-n="${i}" src="${esc(c.img)}" alt="${esc(c.name||'')}" style="animation-delay:${(i*.7).toFixed(1)}s;z-index:${20-i}">`;
   $('crittersBack').innerHTML=P.map((c,i)=>c.layer==='back'?mk(c,i):'').join('');
-  $('critters').innerHTML=P.map((c,i)=>c.layer!=='back'?mk(c,i):'').join('');
+  $('critters').innerHTML=P.map((c,i)=>c.layer!=='back'&&c.move!=='fly'?mk(c,i):'').join('');
+  $('crittersFly').innerHTML=P.map((c,i)=>c.layer!=='back'&&c.move==='fly'?mk(c,i):'').join('');
   document.querySelectorAll('.critter').forEach(im=>im.addEventListener('load',()=>window.placeCritters&&placeCritters(),{once:true}));
   let flyers=[];
   window.placeCritters=()=>{if(!GEO)return;const {W,tw,th}=GEO;
