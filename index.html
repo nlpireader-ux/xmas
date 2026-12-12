@@ -67,7 +67,7 @@ html.booting .scene,html.booting .give{opacity:0}
 .stage{position:absolute;inset:0}
 .stage .tree{position:absolute;left:50%;transform:translateX(-50%)}
 .stage .star:not([style]){visibility:hidden}
-.stage .star{position:absolute;left:50%;transform:translateX(-50%);animation:twinkle 2.6s ease-in-out infinite;filter:drop-shadow(0 0 1.1rem rgba(242,193,78,.7))}
+.stage .star{position:absolute;left:50%;transform:translate(-50%,50%);animation:twinkle 2.6s ease-in-out infinite;filter:drop-shadow(0 0 1.1rem rgba(242,193,78,.7))}
 .pile{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:4}
 .pile .gbox{position:absolute;cursor:pointer}
 .pile .gbox.drop{animation:drop .9s cubic-bezier(.3,1.4,.5,1) both}
@@ -214,7 +214,7 @@ html.zooming #musicBtn{bottom:5rem}
 @keyframes shake{0%,100%{transform:none}15%{transform:rotate(-7deg) scale(1.03)}30%{transform:rotate(7deg) scale(1.05)}45%{transform:rotate(-6deg) scale(1.05)}60%{transform:rotate(5deg) scale(1.06)}80%{transform:rotate(-2deg) scale(1.04)}}
 @keyframes burstin{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-@keyframes twinkle{0%,100%{opacity:1;transform:translateX(-50%) scale(1)}50%{opacity:.75;transform:translateX(-50%) scale(.9)}}
+@keyframes twinkle{0%,100%{opacity:1;transform:translate(-50%,50%) scale(1)}50%{opacity:.75;transform:translate(-50%,50%) scale(.9)}}
 @keyframes drop{from{transform:translateY(-260%);opacity:0}to{transform:none;opacity:1}}
 @keyframes hop{0%,100%{transform:none}40%{transform:translateY(-18%)}}
 /* drift down slowly, glow, then fade away before reaching the bottom */
@@ -610,7 +610,7 @@ const fit=()=>{const sc=$('scene'),W=sc.clientWidth;let H=sc.clientHeight;if(!W|
   const c=$('count');c.style.width=bw+'px';c.style.height=bh+'px';c.style.setProperty('--bpad',(bh*.22)+'px');
   let fs=bh*.3;c.style.fontSize=fs+'px';const inner=c.firstElementChild;
   while(inner&&inner.scrollWidth>bw*.66&&fs>8){fs-=1;c.style.fontSize=fs+'px'}
-  const st=$('star');st.style.width=sw+'px';st.style.top=(H-tb-th+th*ST-sw/2)+'px';st.style.left=(W/2+tw*(C.starLeft-50)/100)+'px';
+  const st=$('star');st.style.width=sw+'px';st.style.top='auto';st.style.bottom=(tb+th-th*ST)+'px';st.style.left='calc(50% + '+(tw*(C.starLeft-50)/100)+'px)';  // anchored to the centre and bottom like the tree, so it never drifts when the window changes size
   const sp=$('sparks');sp.style.width=tw+'px';sp.style.height=th+'px';sp.style.bottom=tb+'px';
   GEO={W,H,tw,th,tb,lift,pw,ph};if(window.placeCritters)requestAnimationFrame(placeCritters);
   const on=$('orns');on.style.width=tw+'px';on.style.height=th+'px';on.style.bottom=tb+'px'};
